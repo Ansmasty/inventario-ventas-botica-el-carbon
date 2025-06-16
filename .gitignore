@@ -65,3 +65,5 @@ credentials.json
 # Archivos de reportes y cobertura
 /coverage
 .nyc_output
+
+.git
