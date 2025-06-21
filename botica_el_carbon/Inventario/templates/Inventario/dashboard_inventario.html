@@ -1,0 +1,104 @@
+{% extends "Inventario/base_inventario.html" %}
+{% block title %}Dashboard | Inventario{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <!-- Fila 1: 4 tarjetas -->
+    <div class="bg-red-400 rounded-lg p-4 flex items-center justify-between shadow">
+        <div>
+            <div class="text-2xl font-bold text-white">--</div>
+            <div class="text-white text-sm">COMPRAS DEL MES</div>
+        </div>
+        <div>
+            <svg class="w-10 h-10 text-white opacity-30" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3h18v18H3V3z"></path></svg>
+        </div>
+    </div>
+    <div class="bg-green-500 rounded-lg p-4 flex items-center justify-between shadow">
+        <div>
+            <div class="text-2xl font-bold text-white">--</div>
+            <div class="text-white text-sm">VENTAS DEL DÍA</div>
+        </div>
+        <div>
+            <svg class="w-10 h-10 text-white opacity-30" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle></svg>
+        </div>
+    </div>
+    <div class="bg-indigo-500 rounded-lg p-4 flex items-center justify-between shadow">
+        <div>
+            <div class="text-2xl font-bold text-white">--</div>
+            <div class="text-white text-sm">INVERTIDO EN STOCK</div>
+        </div>
+        <div>
+            <svg class="w-10 h-10 text-white opacity-30" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5"></rect></svg>
+        </div>
+    </div>
+    <div class="bg-blue-400 rounded-lg p-4 flex items-center justify-between shadow">
+        <div>
+            <div class="text-2xl font-bold text-white">--</div>
+            <div class="text-white text-sm">PROVEEDORES</div>
+        </div>
+        <div>
+            <svg class="w-10 h-10 text-white opacity-30" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 17v-2a4 4 0 014-4h10a4 4 0 014 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        </div>
+    </div>
+    <!-- Fila 2: 3 tarjetas -->
+    <div class="bg-pink-400 rounded-lg p-4 flex items-center justify-between shadow">
+        <div>
+            <div class="text-2xl font-bold text-white">--</div>
+            <div class="text-white text-sm">CLIENTES</div>
+        </div>
+        <div>
+            <svg class="w-10 h-10 text-white opacity-30" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 20h5v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2h5"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        </div>
+    </div>
+    <div class="bg-cyan-400 rounded-lg p-4 flex items-center justify-between shadow">
+        <div>
+            <div class="text-2xl font-bold text-white">--</div>
+            <div class="text-white text-sm">VENCERÁN EN 30 DÍAS</div>
+        </div>
+        <div>
+            <svg class="w-10 h-10 text-white opacity-30" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8v4l3 3"></path><circle cx="12" cy="12" r="10"></circle></svg>
+        </div>
+    </div>
+    <div class="bg-red-500 rounded-lg p-4 flex items-center justify-between shadow">
+        <div>
+            <div class="text-2xl font-bold text-white">--</div>
+            <div class="text-white text-sm">PERECEDEROS</div>
+        </div>
+        <div>
+            <svg class="w-10 h-10 text-white opacity-30" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5"></rect></svg>
+        </div>
+    </div>
+    <div class="bg-yellow-400 rounded-lg p-4 flex items-center justify-between shadow">
+        <div>
+            <div class="text-2xl font-bold text-white">--</div>
+            <div class="text-white text-sm">PRODUCTOS INGRESADOS</div>
+        </div>
+        <div>
+            <svg class="w-10 h-10 text-white opacity-30" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12h18"></path><path d="M12 3v18"></path></svg>
+        </div>
+    </div>
+</div>
+
+<div class="bg-white rounded-lg shadow p-6">
+    <h2 class="text-lg font-semibold mb-4">ÚLTIMOS PRODUCTOS</h2>
+    <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+            <thead>
+                <tr class="border-b">
+                    <th class="px-4 py-2 text-left">Barra/Interno</th>
+                    <th class="px-4 py-2 text-left">Producto</th>
+                    <th class="px-4 py-2 text-left">Marca</th>
+                    <th class="px-4 py-2 text-left">Presentación</th>
+                    <th class="px-4 py-2 text-left">S.Min.</th>
+                    <th class="px-4 py-2 text-left">Stock</th>
+                    <th class="px-4 py-2 text-left">Precio</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Aquí se agregarán los productos dinámicamente -->
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
