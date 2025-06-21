@@ -176,4 +176,5 @@ def dashboard_inventario(request):
     
     return render(request, 'Inventario/dashboard_inventario.html', context)
 
-
+def dashboard_inventario(request):
+    return render(request, "Inventario/dashboard_inventario.html")
