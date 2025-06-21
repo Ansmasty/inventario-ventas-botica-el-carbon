@@ -66,4 +66,8 @@ credentials.json
 /coverage
 .nyc_output
 
+#Carpetas migrations
+migrations/
+
+
 .git
