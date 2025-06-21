@@ -19,6 +19,18 @@ class Producto(models.Model):
     Fecha_de_factura = models.DateField(null=True, blank=True)
     Orden_de_compra = models.CharField(max_length=200)
 
+    def __str__(self):
+        return self.Nombre
+
+    @property
+    def stock_estado(self):
+        if self.Stock <=0:
+            return 'sin_stock'
+        elif self.Stock <= self.Stock_Critico:
+            return 'stock_critico'
+        else:
+            return 'stock_normal'
+        
 class EntradaStock(models.Model):
     producto = models.ForeignKey(Producto, on_delete=models.CASCADE, related_name='entradas')
     cantidad = models.IntegerField()
