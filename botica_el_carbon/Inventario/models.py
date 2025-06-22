@@ -12,13 +12,27 @@ class Producto(models.Model):
     Precio = models.DecimalField(max_digits=16, decimal_places=0)
     Stock = models.IntegerField()
     Stock_Critico = models.IntegerField()
+    Perecedero = models.BooleanField(default=False)
     Fecha_de_Ingreso = models.DateField(null=True, blank=True)
     Fecha_de_Vencimiento = models.DateField(null=True, blank=True)
     Lote = models.CharField(max_length=200)
     Numero_de_factura = models.CharField(max_length=200)
     Fecha_de_factura = models.DateField(null=True, blank=True)
     Orden_de_compra = models.CharField(max_length=200)
+    
 
+    def __str__(self):
+        return self.Nombre
+
+    @property
+    def stock_estado(self):
+        if self.Stock <=0:
+            return 'sin_stock'
+        elif self.Stock <= self.Stock_Critico:
+            return 'stock_critico'
+        else:
+            return 'stock_normal'
+        
 class EntradaStock(models.Model):
     producto = models.ForeignKey(Producto, on_delete=models.CASCADE, related_name='entradas')
     cantidad = models.IntegerField()

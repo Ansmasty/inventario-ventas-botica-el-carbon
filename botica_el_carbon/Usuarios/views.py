@@ -27,11 +27,10 @@ def login_view(request):
         user = authenticate(request, username=username, password=password)
         if user is not None:
             login(request, user)
-            return redirect('home')  # Cambia 'home' por la vista principal de tu sistema
+            return redirect('inventario:dashboard') # Cambia 'home' por la vista principal de tu sistema
         else:
             error = "Usuario o contraseña incorrectos."
     return render(request, "Usuarios/login.html", {"error": error, "mensaje": mensaje})
-
 # Vistas API para autenticación
 class LoginAPIView(APIView):
     permission_classes = [permissions.AllowAny]
@@ -134,3 +133,7 @@ class GroupViewSet(viewsets.ModelViewSet):
     queryset = Group.objects.all()
     serializer_class = GroupSerializer
     permission_classes = [IsAdministrator]
+
+def logout_view(request):
+    logout(request)
+    return redirect('login')
