@@ -16,6 +16,17 @@ urlpatterns = [
     path('sin-stock/', views.productos_sin_stock, name='sin_stock'),
     path('buscar-ajax/', views.buscar_producto_ajax, name='buscar_producto_ajax'),
     path('carga-masiva/', views.carga_masiva_productos, name='carga_masiva'),
+    
+    # URLs para laboratorios
+    path('laboratorios/', views.lista_laboratorios, name='lista_laboratorios'),
+    path('laboratorios/crear/', views.crear_laboratorio, name='crear_laboratorio'),
+    path('buscar-laboratorio-ajax/', views.buscar_laboratorio_ajax, name='buscar_laboratorio_ajax'),
+    
+    # URLs para proveedores
+    path('proveedores/', views.lista_proveedores, name='lista_proveedores'),
+    path('proveedores/crear/', views.crear_proveedor, name='crear_proveedor'),
+    path('buscar-proveedor-ajax/', views.buscar_proveedor_ajax, name='buscar_proveedor_ajax'),
+    
     # Placeholders para el menú
     path('entradas/', views.dashboard_inventario, name='entradas'),
     path('salidas/', views.dashboard_inventario, name='salidas'),
