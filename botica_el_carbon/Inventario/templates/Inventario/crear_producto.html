@@ -1,5 +1,10 @@
 {% extends "Inventario/base_inventario.html" %}
+{% load static %}
 {% block title %}Crear Producto | Inventario{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/styleFormsProvLab.css' %}">
+{% endblock %}
 
 {% block content %}
 <div class="flex justify-between items-center mb-6">
@@ -40,7 +45,13 @@
             
             <div>
                 <label class="block text-sm font-medium mb-1">{{ form.Laboratorio.label }}</label>
-                {{ form.Laboratorio }}
+                <div class="flex space-x-2">
+                    <div class="input-group flex-1">
+                        {{ form.Laboratorio }}
+                        <div id="laboratorio-dropdown" class="autocomplete-dropdown"></div>
+                    </div>
+                    <button type="button" class="btn-success" data-modal="laboratorio">+</button>
+                </div>
                 {% if form.Laboratorio.errors %}
                     <div class="text-red-500 text-xs mt-1">{{ form.Laboratorio.errors.0 }}</div>
                 {% endif %}
@@ -48,7 +59,13 @@
             
             <div>
                 <label class="block text-sm font-medium mb-1">{{ form.Proveedor.label }}</label>
-                {{ form.Proveedor }}
+                <div class="flex space-x-2">
+                    <div class="input-group flex-1">
+                        {{ form.Proveedor }}
+                        <div id="proveedor-dropdown" class="autocomplete-dropdown"></div>
+                    </div>
+                    <button type="button" class="btn-success" data-modal="proveedor">+</button>
+                </div>
                 {% if form.Proveedor.errors %}
                     <div class="text-red-500 text-xs mt-1">{{ form.Proveedor.errors.0 }}</div>
                 {% endif %}
@@ -136,13 +153,45 @@
         </div>
         
         <div class="flex space-x-4 pt-4">
-            <button type="submit" class="bg-blue-500 text-white px-6 py-2 rounded hover:bg-blue-600">
+            <button type="submit" class="btn-primary">
                 Crear Producto
             </button>
-            <a href="{% url 'inventario:lista_productos' %}" class="bg-gray-300 text-gray-700 px-6 py-2 rounded hover:bg-gray-400">
+            <a href="{% url 'inventario:lista_productos' %}" class="btn-secondary">
                 Cancelar
             </a>
         </div>
     </form>
 </div>
+
+<!-- Modal para crear laboratorio -->
+<div id="modal-laboratorio" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Crear Nuevo Laboratorio</h3>
+            <button type="button" class="modal-close" data-close-modal="modal-laboratorio">&times;</button>
+        </div>
+        <div id="laboratorio-form-content"></div>
+    </div>
+</div>
+
+<!-- Modal para crear proveedor -->
+<div id="modal-proveedor" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Crear Nuevo Proveedor</h3>
+            <button type="button" class="modal-close" data-close-modal="modal-proveedor">&times;</button>
+        </div>
+        <div id="proveedor-form-content"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Configurar URLs para el JavaScript
+window.buscarLaboratorioUrl = "{% url 'inventario:buscar_laboratorio_ajax' %}";
+window.buscarProveedorUrl = "{% url 'inventario:buscar_proveedor_ajax' %}";
+window.crearLaboratorioUrl = "{% url 'inventario:crear_laboratorio' %}";
+window.crearProveedorUrl = "{% url 'inventario:crear_proveedor' %}";
+</script>
 {% endblock %}

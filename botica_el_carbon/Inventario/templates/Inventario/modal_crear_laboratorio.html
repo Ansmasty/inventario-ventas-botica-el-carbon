@@ -1,0 +1,78 @@
+<div class="info-message mb-4">
+    <div class="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded-lg">
+        <div class="flex items-center">
+            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+            </svg>
+            <span class="text-sm font-medium">Solo el nombre es obligatorio. Los demás campos son opcionales.</span>
+        </div>
+    </div>
+</div>
+
+<form method="POST" class="space-y-4">
+    {% csrf_token %}
+    
+    <div class="form-group">
+        <label class="form-label">{{ form.nombre.label }}</label>
+        {{ form.nombre }}
+        {% if form.nombre.help_text %}
+            <div class="text-xs text-gray-500 mt-1">{{ form.nombre.help_text }}</div>
+        {% endif %}
+        {% if form.nombre.errors %}
+            <div class="form-error">{{ form.nombre.errors.0 }}</div>
+        {% endif %}
+    </div>
+    
+    <div class="form-group">
+        <label class="form-label">{{ form.direccion.label }}</label>
+        {{ form.direccion }}
+        {% if form.direccion.help_text %}
+            <div class="text-xs text-gray-500 mt-1">{{ form.direccion.help_text }}</div>
+        {% endif %}
+        {% if form.direccion.errors %}
+            <div class="form-error">{{ form.direccion.errors.0 }}</div>
+        {% endif %}
+    </div>
+    
+    <div class="form-group">
+        <label class="form-label">{{ form.telefono.label }}</label>
+        {{ form.telefono }}
+        {% if form.telefono.help_text %}
+            <div class="text-xs text-gray-500 mt-1">{{ form.telefono.help_text }}</div>
+        {% endif %}
+        {% if form.telefono.errors %}
+            <div class="form-error">{{ form.telefono.errors.0 }}</div>
+        {% endif %}
+    </div>
+    
+    <div class="form-group">
+        <label class="form-label">{{ form.email.label }}</label>
+        {{ form.email }}
+        {% if form.email.help_text %}
+            <div class="text-xs text-gray-500 mt-1">{{ form.email.help_text }}</div>
+        {% endif %}
+        {% if form.email.errors %}
+            <div class="form-error">{{ form.email.errors.0 }}</div>
+        {% endif %}
+    </div>
+    
+    <div class="form-group">
+        <label class="form-label">{{ form.contacto.label }}</label>
+        {{ form.contacto }}
+        {% if form.contacto.help_text %}
+            <div class="text-xs text-gray-500 mt-1">{{ form.contacto.help_text }}</div>
+        {% endif %}
+        {% if form.contacto.errors %}
+            <div class="form-error">{{ form.contacto.errors.0 }}</div>
+        {% endif %}
+    </div>
+    
+    <div class="flex space-x-3 pt-4">
+        <button type="submit" class="btn-primary">
+            Crear Laboratorio
+        </button>
+        <button type="button" class="btn-secondary" data-close-modal="modal-laboratorio">
+            Cancelar
+        </button>
+    </div>
+</form>

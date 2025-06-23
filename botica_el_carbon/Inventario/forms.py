@@ -1,5 +1,95 @@
 from django import forms
-from .models import Producto, EntradaStock
+from .models import Producto, EntradaStock, Laboratorio, Proveedor
+
+class LaboratorioForm(forms.ModelForm):
+    class Meta:
+        model = Laboratorio
+        fields = '__all__'
+        exclude = ['fecha_registro']
+        widgets = {
+            'nombre': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Nombre del laboratorio (requerido)'
+            }),
+            'direccion': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Dirección (opcional)'
+            }),
+            'telefono': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Teléfono (opcional)'
+            }),
+            'email': forms.EmailInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Email (opcional)'
+            }),
+            'contacto': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Persona de contacto (opcional)'
+            }),
+        }
+        labels = {
+            'nombre': 'Nombre del Laboratorio *',
+            'direccion': 'Dirección',
+            'telefono': 'Teléfono',
+            'email': 'Email',
+            'contacto': 'Contacto',
+        }
+        help_texts = {
+            'nombre': 'Este campo es obligatorio',
+            'direccion': 'Campo opcional',
+            'telefono': 'Campo opcional',
+            'email': 'Campo opcional',
+            'contacto': 'Campo opcional',
+        }
+
+class ProveedorForm(forms.ModelForm):
+    class Meta:
+        model = Proveedor
+        fields = '__all__'
+        exclude = ['fecha_registro']
+        widgets = {
+            'nombre': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Nombre del proveedor (requerido)'
+            }),
+            'rut': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'RUT (opcional)'
+            }),
+            'direccion': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Dirección (opcional)'
+            }),
+            'telefono': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Teléfono (opcional)'
+            }),
+            'email': forms.EmailInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Email (opcional)'
+            }),
+            'contacto': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Persona de contacto (opcional)'
+            }),
+        }
+        labels = {
+            'nombre': 'Nombre del Proveedor *',
+            'rut': 'RUT',
+            'direccion': 'Dirección',
+            'telefono': 'Teléfono',
+            'email': 'Email',
+            'contacto': 'Contacto',
+        }
+        help_texts = {
+            'nombre': 'Este campo es obligatorio',
+            'rut': 'Campo opcional',
+            'direccion': 'Campo opcional',
+            'telefono': 'Campo opcional',
+            'email': 'Campo opcional',
+            'contacto': 'Campo opcional',
+        }
 
 class ProductoForm(forms.ModelForm):
     class Meta:
@@ -15,12 +105,16 @@ class ProductoForm(forms.ModelForm):
                 'placeholder': 'Nombre genérico'
             }),
             'Laboratorio': forms.TextInput(attrs={
-                'class': 'form-control', 
-                'placeholder': 'Laboratorio'
+                'class': 'form-control autocomplete-laboratorio', 
+                'placeholder': 'Buscar laboratorio...',
+                'autocomplete': 'off',
+                'data-url': 'buscar-laboratorio-ajax'
             }),
             'Proveedor': forms.TextInput(attrs={
-                'class': 'form-control', 
-                'placeholder': 'Proveedor'
+                'class': 'form-control autocomplete-proveedor', 
+                'placeholder': 'Buscar proveedor...',
+                'autocomplete': 'off',
+                'data-url': 'buscar-proveedor-ajax'
             }),
             'Principio_Activo': forms.TextInput(attrs={
                 'class': 'form-control', 

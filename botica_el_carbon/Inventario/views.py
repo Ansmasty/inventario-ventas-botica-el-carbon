@@ -3,8 +3,8 @@ from django.contrib import messages
 from django.http import JsonResponse
 from django.db.models import Q
 from django.core.paginator import Paginator
-from .models import Producto, EntradaStock
-from .forms import ProductoForm, EntradaStockForm
+from .models import Producto, EntradaStock, Laboratorio, Proveedor
+from .forms import ProductoForm, EntradaStockForm, LaboratorioForm, ProveedorForm
 
 def lista_productos(request):
     """Vista para listar todos los productos con búsqueda y paginación"""
@@ -38,7 +38,7 @@ def crear_producto(request):
         if form.is_valid():
             producto = form.save()
             messages.success(request, f'Producto "{producto.Nombre}" creado exitosamente.')
-            return redirect('inventario:lista_productos')  # Corregido
+            return redirect('inventario:lista_productos')
         else:
             messages.error(request, 'Por favor, corrige los errores en el formulario.')
     else:
@@ -55,7 +55,7 @@ def editar_producto(request, pk):
         if form.is_valid():
             producto = form.save()
             messages.success(request, f'Producto "{producto.Nombre}" actualizado exitosamente.')
-            return redirect('inventario:detalle_producto', pk=producto.pk)  # Corregido
+            return redirect('inventario:detalle_producto', pk=producto.pk)
         else:
             messages.error(request, 'Por favor, corrige los errores en el formulario.')
     else:
@@ -74,7 +74,7 @@ def eliminar_producto(request, pk):
         nombre = producto.Nombre
         producto.delete()
         messages.success(request, f'Producto "{nombre}" eliminado exitosamente.')
-        return redirect('inventario:lista_productos')  # Corregido
+        return redirect('inventario:lista_productos')
     
     return render(request, 'Inventario/eliminar_producto.html', {'producto': producto})
 
@@ -99,7 +99,7 @@ def entrada_stock(request, pk=None):
         if form.is_valid():
             entrada = form.save()
             messages.success(request, f'Entrada de stock registrada para "{entrada.producto.Nombre}". Stock actualizado a {entrada.producto.Stock} unidades.')
-            return redirect('inventario:detalle_producto', pk=entrada.producto.pk)  # Corregido
+            return redirect('inventario:detalle_producto', pk=entrada.producto.pk)
         else:
             messages.error(request, 'Por favor, corrige los errores en el formulario.')
     else:
@@ -176,7 +176,6 @@ def dashboard_inventario(request):
     
     return render(request, 'Inventario/dashboard_inventario.html', context)
 
-# Nueva vista para carga masiva
 def carga_masiva_productos(request):
     """Vista para carga masiva de productos"""
     if request.method == 'POST':
@@ -184,4 +183,138 @@ def carga_masiva_productos(request):
         messages.info(request, 'Funcionalidad de carga masiva en desarrollo.')
         return redirect('inventario:lista_productos')
     
-    return render(request, 'Inventario/carga_masiva.html')
+    return render(request, 'Inventario/carga_masiva.html', {})
+
+# === NUEVAS VISTAS PARA LABORATORIOS ===
+
+def crear_laboratorio(request):
+    """Vista para crear un nuevo laboratorio"""
+    if request.method == 'POST':
+        form = LaboratorioForm(request.POST)
+        if form.is_valid():
+            laboratorio = form.save()
+            messages.success(request, f'Laboratorio "{laboratorio.nombre}" creado exitosamente.')
+            
+            # Si es una petición AJAX del modal
+            if request.GET.get('modal') == '1' or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': True,
+                    'laboratorio': {
+                        'id': laboratorio.id,
+                        'nombre': laboratorio.nombre
+                    }
+                })
+            return redirect('inventario:lista_laboratorios')
+        else:
+            # Si es una petición AJAX del modal con errores
+            if request.GET.get('modal') == '1' or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': False,
+                    'errors': form.errors
+                })
+            messages.error(request, 'Por favor, corrige los errores en el formulario.')
+    else:
+        form = LaboratorioForm()
+    
+    # Si es una petición del modal, devolver solo el template del modal
+    if request.GET.get('modal') == '1':
+        return render(request, 'Inventario/modal_crear_laboratorio.html', {'form': form})
+    
+    # Si es una petición normal, devolver la página completa
+    return render(request, 'Inventario/crear_laboratorio.html', {'form': form})
+
+def lista_laboratorios(request):
+    """Vista para listar laboratorios"""
+    laboratorios = Laboratorio.objects.all().order_by('-fecha_registro')
+    return render(request, 'Inventario/lista_laboratorios.html', {
+        'laboratorios': laboratorios
+    })
+
+def buscar_laboratorio_ajax(request):
+    """Vista AJAX para búsqueda de laboratorios"""
+    term = request.GET.get('term', '')
+    
+    if term:
+        laboratorios = Laboratorio.objects.filter(
+            nombre__icontains=term
+        )[:5]
+    else:
+        # Si no hay término de búsqueda, mostrar los 5 más recientes
+        laboratorios = Laboratorio.objects.order_by('-fecha_registro')[:5]
+    
+    results = []
+    for laboratorio in laboratorios:
+        results.append({
+            'id': laboratorio.id,
+            'nombre': laboratorio.nombre,
+            'value': laboratorio.nombre
+        })
+    
+    return JsonResponse(results, safe=False)
+
+# === NUEVAS VISTAS PARA PROVEEDORES ===
+
+def crear_proveedor(request):
+    """Vista para crear un nuevo proveedor"""
+    if request.method == 'POST':
+        form = ProveedorForm(request.POST)
+        if form.is_valid():
+            proveedor = form.save()
+            messages.success(request, f'Proveedor "{proveedor.nombre}" creado exitosamente.')
+            
+            # Si es una petición AJAX del modal
+            if request.GET.get('modal') == '1' or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': True,
+                    'proveedor': {
+                        'id': proveedor.id,
+                        'nombre': proveedor.nombre
+                    }
+                })
+            return redirect('inventario:lista_proveedores')
+        else:
+            # Si es una petición AJAX del modal con errores
+            if request.GET.get('modal') == '1' or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return JsonResponse({
+                    'success': False,
+                    'errors': form.errors
+                })
+            messages.error(request, 'Por favor, corrige los errores en el formulario.')
+    else:
+        form = ProveedorForm()
+    
+    # Si es una petición del modal, devolver solo el template del modal
+    if request.GET.get('modal') == '1':
+        return render(request, 'Inventario/modal_crear_proveedor.html', {'form': form})
+    
+    # Si es una petición normal, devolver la página completa
+    return render(request, 'Inventario/crear_proveedor.html', {'form': form})
+
+def lista_proveedores(request):
+    """Vista para listar proveedores"""
+    proveedores = Proveedor.objects.all().order_by('-fecha_registro')
+    return render(request, 'Inventario/lista_proveedores.html', {
+        'proveedores': proveedores
+    })
+
+def buscar_proveedor_ajax(request):
+    """Vista AJAX para búsqueda de proveedores"""
+    term = request.GET.get('term', '')
+    
+    if term:
+        proveedores = Proveedor.objects.filter(
+            nombre__icontains=term
+        )[:5]
+    else:
+        # Si no hay término de búsqueda, mostrar los 5 más recientes
+        proveedores = Proveedor.objects.order_by('-fecha_registro')[:5]
+    
+    results = []
+    for proveedor in proveedores:
+        results.append({
+            'id': proveedor.id,
+            'nombre': proveedor.nombre,
+            'value': proveedor.nombre
+        })
+    
+    return JsonResponse(results, safe=False)
