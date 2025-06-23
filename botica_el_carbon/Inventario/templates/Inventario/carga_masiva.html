@@ -1,0 +1,47 @@
+{% extends "Inventario/base_inventario.html" %}
+{% block title %}Carga Masiva | Inventario{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold">Carga Masiva de Productos</h1>
+    <a href="{% url 'inventario:lista_productos' %}" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+        Volver a Lista
+    </a>
+</div>
+
+<div class="bg-white rounded-lg shadow p-6">
+    <div class="mb-4">
+        <h2 class="text-lg font-semibold mb-2">Instrucciones</h2>
+        <p class="text-gray-600 mb-4">
+            Esta funcionalidad permite cargar múltiples productos desde un archivo Excel o CSV.
+        </p>
+        <div class="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded">
+            <strong>Nota:</strong> Esta funcionalidad está en desarrollo y estará disponible próximamente.
+        </div>
+    </div>
+    
+    <form method="POST" enctype="multipart/form-data" class="space-y-4">
+        {% csrf_token %}
+        
+        <div>
+            <label class="block text-sm font-medium mb-1">Archivo de productos</label>
+            <input type="file" name="archivo" accept=".xlsx,.xls,.csv" 
+                   class="border rounded px-3 py-2 w-full" disabled>
+            <div class="text-xs text-gray-500 mt-1">
+                Formatos soportados: Excel (.xlsx, .xls), CSV (.csv)
+            </div>
+        </div>
+        
+        <div class="flex space-x-4">
+            <button type="submit" disabled 
+                    class="bg-gray-300 text-gray-500 px-6 py-2 rounded cursor-not-allowed">
+                Procesar Archivo
+            </button>
+            <a href="{% url 'inventario:lista_productos' %}" 
+               class="bg-gray-500 text-white px-6 py-2 rounded hover:bg-gray-600">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

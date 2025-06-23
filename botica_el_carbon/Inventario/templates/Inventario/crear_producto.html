@@ -1,0 +1,148 @@
+{% extends "Inventario/base_inventario.html" %}
+{% block title %}Crear Producto | Inventario{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold">Crear Nuevo Producto</h1>
+    <a href="{% url 'inventario:lista_productos' %}" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+        Volver a Lista
+    </a>
+</div>
+
+<div class="bg-white rounded-lg shadow p-6">
+    <form method="POST" class="space-y-4">
+        {% csrf_token %}
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.Nombre.label }}</label>
+                {{ form.Nombre }}
+                {% if form.Nombre.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.Nombre.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.Codigo_de_Barras.label }}</label>
+                {{ form.Codigo_de_Barras }}
+                {% if form.Codigo_de_Barras.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.Codigo_de_Barras.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.Genérico.label }}</label>
+                {{ form.Genérico }}
+                {% if form.Genérico.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.Genérico.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.Laboratorio.label }}</label>
+                {{ form.Laboratorio }}
+                {% if form.Laboratorio.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.Laboratorio.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.Proveedor.label }}</label>
+                {{ form.Proveedor }}
+                {% if form.Proveedor.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.Proveedor.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.Principio_Activo.label }}</label>
+                {{ form.Principio_Activo }}
+                {% if form.Principio_Activo.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.Principio_Activo.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.Precio.label }}</label>
+                {{ form.Precio }}
+                {% if form.Precio.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.Precio.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.Stock.label }}</label>
+                {{ form.Stock }}
+                {% if form.Stock.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.Stock.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.Stock_Critico.label }}</label>
+                {{ form.Stock_Critico }}
+                {% if form.Stock_Critico.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.Stock_Critico.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.Lote.label }}</label>
+                {{ form.Lote }}
+                {% if form.Lote.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.Lote.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.Fecha_de_Ingreso.label }}</label>
+                {{ form.Fecha_de_Ingreso }}
+                {% if form.Fecha_de_Ingreso.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.Fecha_de_Ingreso.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.Fecha_de_Vencimiento.label }}</label>
+                {{ form.Fecha_de_Vencimiento }}
+                {% if form.Fecha_de_Vencimiento.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.Fecha_de_Vencimiento.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.Numero_de_factura.label }}</label>
+                {{ form.Numero_de_factura }}
+                {% if form.Numero_de_factura.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.Numero_de_factura.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.Fecha_de_factura.label }}</label>
+                {{ form.Fecha_de_factura }}
+                {% if form.Fecha_de_factura.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.Fecha_de_factura.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.Orden_de_compra.label }}</label>
+                {{ form.Orden_de_compra }}
+                {% if form.Orden_de_compra.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.Orden_de_compra.errors.0 }}</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="flex space-x-4 pt-4">
+            <button type="submit" class="bg-blue-500 text-white px-6 py-2 rounded hover:bg-blue-600">
+                Crear Producto
+            </button>
+            <a href="{% url 'inventario:lista_productos' %}" class="bg-gray-300 text-gray-700 px-6 py-2 rounded hover:bg-gray-400">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
