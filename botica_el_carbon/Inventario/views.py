@@ -38,7 +38,7 @@ def crear_producto(request):
         if form.is_valid():
             producto = form.save()
             messages.success(request, f'Producto "{producto.Nombre}" creado exitosamente.')
-            return redirect('lista_productos')
+            return redirect('inventario:lista_productos')  # Corregido
         else:
             messages.error(request, 'Por favor, corrige los errores en el formulario.')
     else:
@@ -55,7 +55,7 @@ def editar_producto(request, pk):
         if form.is_valid():
             producto = form.save()
             messages.success(request, f'Producto "{producto.Nombre}" actualizado exitosamente.')
-            return redirect('detalle_producto', pk=producto.pk)
+            return redirect('inventario:detalle_producto', pk=producto.pk)  # Corregido
         else:
             messages.error(request, 'Por favor, corrige los errores en el formulario.')
     else:
@@ -74,7 +74,7 @@ def eliminar_producto(request, pk):
         nombre = producto.Nombre
         producto.delete()
         messages.success(request, f'Producto "{nombre}" eliminado exitosamente.')
-        return redirect('lista_productos')
+        return redirect('inventario:lista_productos')  # Corregido
     
     return render(request, 'Inventario/eliminar_producto.html', {'producto': producto})
 
@@ -99,7 +99,7 @@ def entrada_stock(request, pk=None):
         if form.is_valid():
             entrada = form.save()
             messages.success(request, f'Entrada de stock registrada para "{entrada.producto.Nombre}". Stock actualizado a {entrada.producto.Stock} unidades.')
-            return redirect('detalle_producto', pk=entrada.producto.pk)
+            return redirect('inventario:detalle_producto', pk=entrada.producto.pk)  # Corregido
         else:
             messages.error(request, 'Por favor, corrige los errores en el formulario.')
     else:
@@ -176,5 +176,12 @@ def dashboard_inventario(request):
     
     return render(request, 'Inventario/dashboard_inventario.html', context)
 
-def dashboard_inventario(request):
-    return render(request, "Inventario/dashboard_inventario.html")
+# Nueva vista para carga masiva
+def carga_masiva_productos(request):
+    """Vista para carga masiva de productos"""
+    if request.method == 'POST':
+        # Aquí implementaremos la lógica de carga masiva más adelante
+        messages.info(request, 'Funcionalidad de carga masiva en desarrollo.')
+        return redirect('inventario:lista_productos')
+    
+    return render(request, 'Inventario/carga_masiva.html')
