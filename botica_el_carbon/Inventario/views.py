@@ -98,8 +98,12 @@ def entrada_stock(request, pk=None):
         form = EntradaStockForm(request.POST)
         if form.is_valid():
             entrada = form.save()
-            messages.success(request, f'Entrada de stock registrada para "{entrada.producto.Nombre}". Stock actualizado a {entrada.producto.Stock} unidades.')
-            return redirect('inventario:detalle_producto', pk=entrada.producto.pk)
+            messages.success(request, 
+                f'Entrada de stock registrada exitosamente para "{entrada.producto.Nombre}". '
+                f'Stock actualizado: {entrada.producto.Stock} unidades. '
+                f'Total invertido: ${entrada.precio_total}.'
+            )
+            return redirect('inventario:entrada_stock')
         else:
             messages.error(request, 'Por favor, corrige los errores en el formulario.')
     else:
@@ -108,9 +112,13 @@ def entrada_stock(request, pk=None):
             initial_data['producto'] = producto
         form = EntradaStockForm(initial=initial_data)
     
+    # Obtener las últimas 10 entradas de stock para mostrar en la tabla
+    entradas_recientes = EntradaStock.objects.select_related('producto', 'proveedor').order_by('-fecha')[:10]
+    
     return render(request, 'Inventario/entrada_stock.html', {
         'form': form,
-        'producto': producto
+        'producto': producto,
+        'entradas_recientes': entradas_recientes
     })
 
 def productos_stock_critico(request):
@@ -319,4 +327,46 @@ def buscar_proveedor_ajax(request):
     
     return JsonResponse(results, safe=False)
 
-
+def producto_info_ajax(request, pk):
+    """Vista AJAX para obtener información del producto y sus proveedores"""
+    try:
+        producto = get_object_or_404(Producto, pk=pk)
+        
+        # Obtener proveedores relacionados (tanto de la relación M2M como del campo legacy)
+        proveedores_m2m = list(producto.proveedores.values('id', 'nombre'))
+        
+        # Si no hay proveedores en la relación M2M pero sí en el campo legacy, buscar por nombre
+        if not proveedores_m2m and producto.Proveedor:
+            proveedor_legacy = Proveedor.objects.filter(nombre__icontains=producto.Proveedor).first()
+            if proveedor_legacy:
+                proveedores_m2m = [{'id': proveedor_legacy.id, 'nombre': proveedor_legacy.nombre}]
+        
+        # Obtener laboratorios relacionados
+        laboratorios_m2m = list(producto.laboratorios.values('id', 'nombre'))
+        
+        # Si no hay laboratorios en la relación M2M pero sí en el campo legacy, buscar por nombre
+        if not laboratorios_m2m and producto.Laboratorio:
+            laboratorio_legacy = Laboratorio.objects.filter(nombre__icontains=producto.Laboratorio).first()
+            if laboratorio_legacy:
+                laboratorios_m2m = [{'id': laboratorio_legacy.id, 'nombre': laboratorio_legacy.nombre}]
+        
+        return JsonResponse({
+            'success': True,
+            'producto': {
+                'id': producto.id,
+                'nombre': producto.Nombre,
+                'codigo': producto.Codigo_de_Barras,
+                'stock': producto.Stock,
+                'stock_critico': producto.Stock_Critico,
+                'precio': float(producto.Precio),
+                'laboratorio_principal': producto.laboratorio_principal,
+                'proveedor_principal': producto.proveedor_principal,
+            },
+            'proveedores': proveedores_m2m,
+            'laboratorios': laboratorios_m2m
+        })
+    except Exception as e:
+        return JsonResponse({
+            'success': False,
+            'error': str(e)
+        })
