@@ -1,0 +1,49 @@
+/* Contenedor principal para centrar y limitar ancho */
+.container-main {
+    max-width: 100vw;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+/* Mejorar scroll en listas largas */
+.scroll-y {
+    overflow-y: auto;
+}
+
+/* Responsive para modales y cards */
+@media (max-width: 768px) {
+    .modal-content, .card {
+        max-width: 95vw !important;
+        padding: 1rem !important;
+    }
+    .sidebar {
+        width: 100vw !important;
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 100;
+    }
+    .main-content {
+        padding: 0.5rem !important;
+    }
+}
+
+/* Botón flotante para móviles */
+.btn-float {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 50;
+    border-radius: 50%;
+    padding: 1rem;
+    background: #2563eb;
+    color: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+/* Ejemplo de ocultar sidebar en móvil */
+@media (max-width: 640px) {
+    .sidebar {
+        display: none;
+    }
+}

@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Inventario | Botica El Carbón{% endblock %}</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'css/General.css' %}">
     
     {% block extra_head %}{% endblock %}
@@ -54,7 +55,11 @@
         <!-- Aquí va el contenido de cada vista -->
         {% endblock %}
     </main>
-    
+
+
+
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="{% static 'js/General.js' %}"></script>
     <script src="{% static 'js/scriptFormsProvLab.js' %}"></script>
     {% block extra_js %}{% endblock %}
