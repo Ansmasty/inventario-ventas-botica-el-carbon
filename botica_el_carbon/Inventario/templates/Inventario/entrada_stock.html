@@ -1,0 +1,305 @@
+{% extends "Inventario/base_inventario.html" %}
+{% load static %}
+{% block title %}Entrada de Stock | Inventario{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/styleFormsProvLab.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold">Registrar Entrada de Stock</h1>
+    <a href="{% url 'inventario:lista_productos' %}" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+        Ver Productos
+    </a>
+</div>
+
+<!-- Información del producto si está preseleccionado -->
+{% if producto %}
+<div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+    <h2 class="text-lg font-semibold text-blue-800 mb-2">Producto Seleccionado</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+        <div>
+            <span class="font-medium">Nombre:</span> {{ producto.Nombre }}
+        </div>
+        <div>
+            <span class="font-medium">Código:</span> {{ producto.Codigo_de_Barras }}
+        </div>
+        <div>
+            <span class="font-medium">Stock Actual:</span> 
+            <span class="{% if producto.stock_estado == 'sin_stock' %}text-red-600{% elif producto.stock_estado == 'stock_critico' %}text-yellow-600{% else %}text-green-600{% endif %}">
+                {{ producto.Stock }} unidades
+            </span>
+        </div>
+        <div>
+            <span class="font-medium">Laboratorio:</span> {{ producto.laboratorio_principal|default:"No especificado" }}
+        </div>
+        <div>
+            <span class="font-medium">Precio Actual:</span> ${{ producto.Precio }}
+        </div>
+        <div>
+            <span class="font-medium">Stock Crítico:</span> {{ producto.Stock_Critico }} unidades
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="bg-white rounded-lg shadow p-6">
+    <form method="POST" class="space-y-6" id="form-entrada-stock">
+        {% csrf_token %}
+        
+        <!-- Selección de producto -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium mb-1">{{ form.producto.label }}</label>
+                <div class="input-group">
+                    {{ form.producto }}
+                </div>
+                {% if form.producto.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.producto.errors.0 }}</div>
+                {% endif %}
+                <div class="text-xs text-gray-500 mt-1">
+                    Selecciona el producto al que deseas agregar stock
+                </div>
+            </div>
+        </div>
+
+        <!-- Información de la entrada -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.cantidad.label }}</label>
+                {{ form.cantidad }}
+                {% if form.cantidad.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.cantidad.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.precio_unitario.label }}</label>
+                {{ form.precio_unitario }}
+                {% if form.precio_unitario.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.precio_unitario.errors.0 }}</div>
+                {% endif %}
+                <div class="text-xs text-gray-500 mt-1">
+                    Precio de compra unitario (sin decimales)
+                </div>
+            </div>
+        </div>
+
+        <!-- Información del proveedor y factura -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.proveedor.label }}</label>
+                {{ form.proveedor }}
+                {% if form.proveedor.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.proveedor.errors.0 }}</div>
+                {% endif %}
+                <div class="text-xs text-gray-500 mt-1">
+                    Proveedor asociado a esta entrada
+                </div>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.numero_de_factura.label }}</label>
+                {{ form.numero_de_factura }}
+                {% if form.numero_de_factura.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.numero_de_factura.errors.0 }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Información adicional -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.orden_de_compra.label }}</label>
+                {{ form.orden_de_compra }}
+                {% if form.orden_de_compra.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.orden_de_compra.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.lote.label }}</label>
+                {{ form.lote }}
+                {% if form.lote.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.lote.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium mb-1">{{ form.fecha_de_vencimiento.label }}</label>
+                {{ form.fecha_de_vencimiento }}
+                {% if form.fecha_de_vencimiento.errors %}
+                    <div class="text-red-500 text-xs mt-1">{{ form.fecha_de_vencimiento.errors.0 }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Motivo -->
+        <div>
+            <label class="block text-sm font-medium mb-1">{{ form.motivo.label }}</label>
+            {{ form.motivo }}
+            {% if form.motivo.errors %}
+                <div class="text-red-500 text-xs mt-1">{{ form.motivo.errors.0 }}</div>
+            {% endif %}
+            <div class="text-xs text-gray-500 mt-1">
+                Descripción opcional del motivo de la entrada (compra, devolución, etc.)
+            </div>
+        </div>
+
+        <!-- Resumen calculado -->
+        <div class="bg-gray-50 rounded-lg p-4">
+            <h3 class="text-lg font-semibold mb-3">Resumen de la Entrada</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                <div>
+                    <span class="font-medium">Cantidad a ingresar:</span>
+                    <span id="resumen-cantidad" class="text-blue-600 font-bold">-</span>
+                </div>
+                <div>
+                    <span class="font-medium">Precio unitario:</span>
+                    <span id="resumen-precio-unitario" class="text-green-600 font-bold">$-</span>
+                </div>
+                <div>
+                    <span class="font-medium">Total inversión:</span>
+                    <span id="resumen-total" class="text-purple-600 font-bold">$-</span>
+                </div>
+            </div>
+            <div class="mt-3 pt-3 border-t border-gray-200">
+                <div class="text-sm">
+                    <span class="font-medium">Nuevo stock total:</span>
+                    <span id="resumen-nuevo-stock" class="text-green-700 font-bold">- unidades</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botones -->
+        <div class="flex space-x-4 pt-4">
+            <button type="submit" class="btn-primary">
+                Registrar Entrada de Stock
+            </button>
+            <a href="{% url 'inventario:lista_productos' %}" class="btn-secondary">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Lista de entradas recientes -->
+<div class="bg-white rounded-lg shadow mt-8">
+    <div class="p-4 border-b">
+        <h2 class="text-lg font-semibold">Últimas Entradas de Stock</h2>
+    </div>
+    
+    <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-4 py-3 text-left">Fecha</th>
+                    <th class="px-4 py-3 text-left">Producto</th>
+                    <th class="px-4 py-3 text-left">Cantidad</th>
+                    <th class="px-4 py-3 text-left">Proveedor</th>
+                    <th class="px-4 py-3 text-left">Factura</th>
+                    <th class="px-4 py-3 text-left">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entrada in entradas_recientes %}
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="px-4 py-3">{{ entrada.fecha|date:"d/m/Y" }}</td>
+                    <td class="px-4 py-3">{{ entrada.producto.Nombre }}</td>
+                    <td class="px-4 py-3">{{ entrada.cantidad }}</td>
+                    <td class="px-4 py-3">{{ entrada.proveedor.nombre|default:"Sin especificar" }}</td>
+                    <td class="px-4 py-3">{{ entrada.numero_de_factura }}</td>
+                    <td class="px-4 py-3">${{ entrada.precio_total }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="px-4 py-8 text-center text-gray-500">
+                        No hay entradas de stock registradas.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// JavaScript para calcular el resumen automáticamente
+document.addEventListener('DOMContentLoaded', function() {
+    const cantidadInput = document.getElementById('id_cantidad');
+    const precioInput = document.getElementById('id_precio_unitario');
+    const productoSelect = document.getElementById('id_producto');
+    
+    function actualizarResumen() {
+        const cantidad = parseInt(cantidadInput.value) || 0;
+        const precio = parseInt(precioInput.value) || 0;
+        const total = cantidad * precio;
+        
+        // Actualizar elementos del resumen
+        document.getElementById('resumen-cantidad').textContent = cantidad.toLocaleString();
+        document.getElementById('resumen-precio-unitario').textContent = '$' + precio.toLocaleString();
+        document.getElementById('resumen-total').textContent = '$' + total.toLocaleString();
+        
+        // Obtener stock actual del producto seleccionado
+        const selectedOption = productoSelect.options[productoSelect.selectedIndex];
+        if (selectedOption && selectedOption.dataset.stock) {
+            const stockActual = parseInt(selectedOption.dataset.stock) || 0;
+            const nuevoStock = stockActual + cantidad;
+            document.getElementById('resumen-nuevo-stock').textContent = nuevoStock.toLocaleString() + ' unidades';
+        } else {
+            document.getElementById('resumen-nuevo-stock').textContent = '- unidades';
+        }
+    }
+    
+    // Event listeners
+    cantidadInput.addEventListener('input', actualizarResumen);
+    precioInput.addEventListener('input', actualizarResumen);
+    productoSelect.addEventListener('change', actualizarResumen);
+    
+    // Actualizar al cargar la página
+    actualizarResumen();
+    
+    // Cargar información del producto vía AJAX cuando se selecciona
+    productoSelect.addEventListener('change', function() {
+        const productoId = this.value;
+        if (productoId) {
+            fetch(`/inventario/producto-info/${productoId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Actualizar los datos del option para el cálculo
+                        const selectedOption = this.options[this.selectedIndex];
+                        selectedOption.dataset.stock = data.producto.stock;
+                        
+                        // Actualizar resumen
+                        actualizarResumen();
+                        
+                        // Filtrar proveedores si hay relaciones
+                        const proveedorSelect = document.getElementById('id_proveedor');
+                        if (data.proveedores && data.proveedores.length > 0) {
+                            // Guardar la opción vacía
+                            const emptyOption = proveedorSelect.querySelector('option[value=""]');
+                            proveedorSelect.innerHTML = '';
+                            if (emptyOption) {
+                                proveedorSelect.appendChild(emptyOption);
+                            }
+                            
+                            // Agregar proveedores relacionados
+                            data.proveedores.forEach(proveedor => {
+                                const option = document.createElement('option');
+                                option.value = proveedor.id;
+                                option.textContent = proveedor.nombre;
+                                proveedorSelect.appendChild(option);
+                            });
+                        }
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        }
+    });
+});
+</script>
+{% endblock %}
