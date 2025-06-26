@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -5,56 +6,86 @@
     <title>Nueva Venta</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 </head>
 <body class="bg-gray-100 min-h-screen flex flex-col justify-between">
-    <main class="flex flex-1 w-full max-w-6xl mx-auto mt-8 mb-4 gap-8">
+    <!-- Menú superior -->
+    <div class="w-full max-w-6xl mx-auto mt-0 flex justify-end">
+        <a href="{% url 'ventas:dashboard' %}" 
+        class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold px-6 py-2 rounded transition shadow flex items-center gap-2">
+            <i class='bx bx-arrow-back text-xl'></i>
+            <span class="hidden sm:inline">Volver a menú</span>
+        </a>
+    </div>
+
+    <main class="flex flex-1 w-full max-w-6xl mx-auto mt-2 mb-4 gap-8">
         <!-- Carrito / Lista de productos -->
         <section class="bg-white rounded-xl shadow-lg p-6 flex-1 flex flex-col min-w-[320px] max-w-md">
-            <h2 class="text-xl font-bold mb-4 text-gray-700">Productos en la venta</h2>
+            <h2 class="text-xl font-bold mb-4 text-gray-700">
+                <i class='bx bx-list-ul text-gray-500 mr-2'></i>
+                Productos en la venta
+            </h2>
             <ul id="carrito-lista" class="flex-1 overflow-y-auto space-y-3 pr-2" style="max-height: 400px;">
                 <!-- Aquí se agregan los productos dinámicamente -->
-
-                <li class="flex justify-between items-center border-b pb-2">
-                    <span class="font-medium">Paracetamol 500mg</span>
-                    <span class="text-gray-500">x2</span>
-                    <span class="font-semibold text-green-600">₡ 1,200</span>
-                </li>
-
             </ul>
         </section>
 
-        <!-- Panel de búsqueda y añadir producto -->
+        <!-- Panel de búsqueda, cliente y añadir producto -->
         <section class="bg-white rounded-xl shadow-lg p-6 flex-1 flex flex-col min-w-[320px]">
             <!-- Buscador de producto -->
-            <label for="buscador" class="block text-gray-700 font-semibold mb-1">Buscar producto</label>
+            <label for="buscador" class="block text-gray-700 font-semibold mb-1">
+                <i class='bx bx-search-alt-2 mr-1'></i>Buscar producto
+            </label>
             <div class="relative mb-4">
                 <input id="buscador" type="text" autocomplete="off" placeholder="Nombre del producto"
-                    class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400">
-                <!-- Menú desplegable de sugerencias -->
-                <ul id="sugerencias" class="absolute left-0 right-0 bg-white border rounded shadow z-10 mt-1 hidden">
-                    <!-- JS: Aquí se muestran sugerencias -->
-                </ul>
+                    class="w-full px-4 py-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400 text-base h-12">
+                <ul id="sugerencias" class="absolute left-0 right-0 bg-white border rounded shadow z-10 mt-1 hidden"></ul>
             </div>
             <!-- Código de barras -->
-            <label for="codigo_barras" class="block text-gray-700 font-semibold mb-1 mt-2">Escanear código de barras</label>
-            <div class="flex mb-4 gap-2">
+            <label for="codigo_barras" class="block text-gray-700 font-semibold mb-1 mt-2">
+                <i class='bx bx-barcode mr-1'></i>Escanear código de barras
+            </label>
+            <div class="flex mb-4 gap-2 items-end">
                 <input id="codigo_barras" type="text" placeholder="Código de barras"
-                    class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400">
-                <button id="buscar_codigo" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded transition">Buscar</button>
+                    class="flex-1 px-4 py-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400 text-base h-12">
+                <button id="buscar_codigo" class="bg-blue-600 hover:bg-blue-700 text-white px-4 rounded transition h-12 font-semibold flex items-center gap-2">
+                    <i class='bx bx-plus'></i>
+                    <span class="hidden sm:inline">Añadir</span>
+                </button>
             </div>
             <!-- Nombre y cantidad -->
             <div class="mb-4">
-                <label for="nombre_producto" class="block text-gray-700 font-semibold mb-1">Producto</label>
-                <input id="nombre_producto" type="text" readonly class="w-full px-4 py-2 border rounded bg-gray-100 text-gray-700">
+                <label for="nombre_producto" class="block text-gray-700 font-semibold mb-1">
+                    <i class='bx bx-package mr-1'></i>Producto
+                </label>
+                <input id="nombre_producto" type="text" readonly class="w-full px-4 py-3 border rounded bg-gray-100 text-gray-700 text-base h-12">
             </div>
-            <div class="mb-4 flex gap-2">
+            <div class="mb-4 flex gap-2 items-end">
                 <div class="flex-1">
-                    <label for="cantidad" class="block text-gray-700 font-semibold mb-1">Cantidad</label>
+                    <label for="cantidad" class="block text-gray-700 font-semibold mb-1">
+                        <i class='bx bx-hash mr-1'></i>Cantidad
+                    </label>
                     <input id="cantidad" type="number" min="1" value="1"
-                        class="w-full px-4 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400">
+                        class="w-full px-4 py-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400 text-base h-12">
                 </div>
-                <button id="agregar_carrito" class="bg-green-600 hover:bg-green-700 text-white font-bold px-6 py-2 rounded-lg mt-6 transition h-12">
-                    Añadir
+                <button id="agregar_carrito" class="bg-green-600 hover:bg-green-700 text-white font-bold px-4 rounded-lg transition h-12 text-base flex items-center gap-2">
+                    <i class='bx bx-cart-alt'></i>
+                    <span class="hidden sm:inline">Añadir</span>
+                </button>
+            </div>
+            <!-- Cliente -->
+            <div class="mt-8 flex items-end gap-2">
+                <div class="flex-1">
+                    <label for="rut_cliente" class="block text-gray-700 font-semibold mb-1">
+                        <i class='bx bx-id-card mr-1'></i>RUT Cliente (opcional)
+                    </label>
+                    <input id="rut_cliente" name="rut_cliente" type="text" placeholder="Ej: 12.345.678-9"
+                        class="w-full px-4 py-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400 text-base h-12">
+                </div>
+                <button id="btn_nuevo_cliente" type="button"
+                    class="bg-blue-500 hover:bg-blue-600 text-white px-4 rounded transition h-12 font-semibold flex items-center gap-2">
+                    <i class='bx bx-user-plus'></i>
+                    <span class="hidden sm:inline">Añadir cliente</span>
                 </button>
             </div>
         </section>
@@ -65,30 +96,36 @@
         <div class="flex flex-col md:flex-row md:items-center gap-6">
             <div>
                 <span class="font-semibold text-gray-700">Subtotal:</span>
-                <span id="subtotal" class="ml-2 text-gray-800">₡ 0.00</span>
+                <span id="subtotal" class="ml-2 text-gray-800">$ 0.00</span>
             </div>
             <div>
                 <span class="font-semibold text-gray-700">IVA (19%):</span>
-                <span id="iva" class="ml-2 text-gray-800">₡ 0.00</span>
+                <span id="iva" class="ml-2 text-gray-800">$ 0.00</span>
             </div>
             <div>
                 <span class="font-semibold text-gray-700">Total:</span>
-                <span id="total" class="ml-2 text-green-700 font-bold text-lg">₡ 0.00</span>
+                <span id="total" class="ml-2 text-green-700 font-bold text-lg">$ 0.00</span>
             </div>
         </div>
         <div class="flex flex-col md:flex-row md:items-center gap-4">
             <span class="font-semibold text-gray-700">Forma de pago:</span>
-            <button id="pago_efectivo" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold px-6 py-2 rounded-lg transition">Efectivo</button>
-            <button id="pago_tarjeta" class="bg-blue-500 hover:bg-blue-600 text-white font-bold px-6 py-2 rounded-lg transition">Tarjeta</button>
-            <!-- Input para monto entregado y vuelto, solo visible si es efectivo -->
+            <button id="pago_efectivo" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold px-6 rounded-lg transition h-12 text-base flex items-center gap-2">
+                <i class='bx bx-money'></i>
+                <span class="hidden sm:inline">Efectivo</span>
+            </button>
+            <button id="pago_tarjeta" class="bg-blue-500 hover:bg-blue-600 text-white font-bold px-6 rounded-lg transition h-12 text-base flex items-center gap-2">
+                <i class='bx bx-credit-card'></i>
+                <span class="hidden sm:inline">Tarjeta</span>
+            </button>
             <div id="efectivo_extra" class="flex items-center gap-2 hidden">
-                <input id="monto_entregado" type="number" min="0" step="0.01" placeholder="Entregado"
-                    class="px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-yellow-400 w-24">
+                <input id="monto_entregado" type="number" min="0" step="1" placeholder="Monto entregado"
+                    class="px-4 py-3 border rounded focus:outline-none focus:ring-2 focus:ring-yellow-400 w-41 text-base h-12">
                 <span class="font-semibold text-gray-700">Vuelto:</span>
-                <span id="vuelto" class="ml-2 text-green-700 font-bold">₡ 0.00</span>
+                <span id="vuelto" class="ml-2 text-green-700 font-bold">$ 0.00</span>
             </div>
-            <button id="btn_vender" class="bg-green-700 hover:bg-green-800 text-white font-bold px-8 py-3 rounded-lg transition ml-4">
-                Vender
+            <button id="btn_vender" class="bg-green-700 hover:bg-green-800 text-white font-bold px-8 rounded-lg transition ml-4 h-12 text-base flex items-center gap-2">
+                <i class='bx bx-cart'></i>
+                <span class="hidden sm:inline">Vender</span>
             </button>
         </div>
     </footer>
@@ -96,26 +133,99 @@
     <!-- Modal de confirmación (oculto por defecto) -->
     <div id="modal_confirmacion" class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 hidden">
         <div class="bg-white rounded-xl shadow-2xl p-8 flex flex-col items-center max-w-sm w-full">
-            <svg class="w-16 h-16 text-green-600 mb-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-            </svg>
+            <i class='bx bx-check-circle text-green-600 text-6xl mb-4'></i>
             <h3 class="text-xl font-bold mb-2 text-gray-800">¿Confirmar venta?</h3>
             <p class="text-gray-600 mb-6 text-center">¿Está seguro de realizar la venta?</p>
             <div class="flex gap-4">
                 <button id="confirmar_venta" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-bold flex items-center gap-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    Sí
+                    <i class='bx bx-check'></i>
+                    <span class="hidden sm:inline">Sí</span>
                 </button>
                 <button id="cancelar_venta" class="bg-red-500 hover:bg-red-600 text-white px-6 py-2 rounded-lg font-bold flex items-center gap-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                    No
+                    <i class='bx bx-x'></i>
+                    <span class="hidden sm:inline">No</span>
+                </button>
+                <!-- Botón de previsualización de voucher -->
+                <button id="previsualizar_voucher" type="button" class="bg-indigo-500 hover:bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold flex items-center gap-2">
+                    <i class='bx bx-show'></i>
+                    <span class="hidden sm:inline">Previsualizar</span>
                 </button>
             </div>
         </div>
     </div>
+<!-- Modal Añadir Cliente -->
+    <div id="modal_cliente" class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-2xl p-8 flex flex-col items-center max-w-md w-full">
+            <h3 class="text-xl font-bold mb-4 text-gray-800">Añadir Cliente</h3>
+            <form id="form_cliente" method="post" class="w-full space-y-3">
+                {% csrf_token %}
+                <div>
+                    <label for="{{ cliente_form.nombre.id_for_label }}" class="block text-gray-700 font-semibold mb-1">
+                        <i class='bx bx-user mr-1'></i>Nombre
+                    </label>
+                    {{ cliente_form.nombre }}
+                </div>
+                <div>
+                    <label for="{{ cliente_form.apellido.id_for_label }}" class="block text-gray-700 font-semibold mb-1">
+                        <i class='bx bx-user mr-1'></i>Apellido
+                    </label>
+                    {{ cliente_form.apellido }}
+                </div>
+                <div>
+                    <label for="{{ cliente_form.dni.id_for_label }}" class="block text-gray-700 font-semibold mb-1">
+                        <i class='bx bx-id-card mr-1'></i>RUT
+                    </label>
+                    {{ cliente_form.dni }}
+                </div>
+                <div>
+                    <label for="{{ cliente_form.telefono.id_for_label }}" class="block text-gray-700 font-semibold mb-1">
+                        <i class='bx bx-phone mr-1'></i>Teléfono
+                    </label>
+                    {{ cliente_form.telefono }}
+                </div>
+                <div>
+                    <label for="{{ cliente_form.direccion.id_for_label }}" class="block text-gray-700 font-semibold mb-1">
+                        <i class='bx bx-map mr-1'></i>Dirección
+                    </label>
+                    {{ cliente_form.direccion }}
+                </div>
+                <div class="flex gap-4 justify-end mt-4">
+                    <button type="button" id="cancelar_cliente" class="bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded flex items-center gap-2">
+                        <i class='bx bx-x'></i>
+                        <span class="hidden sm:inline">Cancelar</span>
+                    </button>
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded flex items-center gap-2">
+                        <i class='bx bx-save'></i>
+                        <span class="hidden sm:inline">Guardar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div id="modal_voucher" class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-2xl p-8 flex flex-col items-center max-w-md w-full" id="voucher_content">
+            <h3 class="text-xl font-bold mb-2 text-gray-800 flex items-center gap-2">
+                <i class='bx bx-receipt'></i> Comprobante de Venta
+            </h3>
+            <div id="voucher_detalle" class="w-full text-sm my-4">
+                <!-- Aquí se llenan los datos de la venta con JS -->
+            </div>
+            <div class="flex gap-4 mt-4">
+                <button onclick="window.print()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded flex items-center gap-2">
+                    <i class='bx bx-printer'></i>
+                    <span>Imprimir</span>
+                </button>
+                <button type="button" id="cerrar_voucher" class="bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded flex items-center gap-2">
+                    <i class='bx bx-x'></i>
+                    <span>Cerrar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'js/ventas.js' %}"></script>
+    <script>
+        var usuarioActual = "{{ request.user.get_full_name|default:request.user.username }}";
+    </script>
 </body>
 </html>

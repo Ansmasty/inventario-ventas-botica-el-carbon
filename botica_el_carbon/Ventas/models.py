@@ -14,6 +14,17 @@ class Venta(models.Model):
         ('cancelada', 'Cancelada'),
     ]
 
+    # agregar FORMA_PAGO_CHOICES si es necesario
+    # FORMA_PAGO_CHOICES = [
+    #     ('efectivo', 'Efectivo'),
+    #     ('tarjeta', 'Tarjeta'),
+    # ]
+
+    # PODRIAMOS AGREGAR EL CAMPO FORMA DE PAGO, DINERO ENTREGADO Y VUELTO
+    # forma_pago = models.CharField(max_length=20, choices=FORMA_PAGO_CHOICES, default='efectivo')
+    # monto_entregado = models.DecimalField(max_digits=16, decimal_places=2, blank=True, null=True)
+    # vuelto = models.DecimalField(max_digits=16, decimal_places=2, blank=True, null=True)
+
     cliente = models.ForeignKey(Cliente, on_delete=models.CASCADE, related_name='compras')
     vendedor = models.ForeignKey(User, on_delete=models.CASCADE)
     fecha = models.DateTimeField(auto_now_add=True)
