@@ -1,0 +1,28 @@
+<div id="modal-crear-rol" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Agregar Nuevo Rol</h3>
+            <button type="button" class="modal-close" onclick="closeModal('modal-crear-rol')">&times;</button>
+        </div>
+        <form id="roleForm" class="space-y-4">
+            <div class="form-group">
+                <label for="roleName" class="form-label">Nombre del Rol</label>
+                <input type="text" id="roleName" name="name" required 
+                       class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="roleDescription" class="form-label">Descripción</label>
+                <textarea id="roleDescription" name="description" rows="3" 
+                          class="form-control"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-4">
+                <button type="button" onclick="closeModal('modal-crear-rol')" class="btn-secondary">
+                    Cancelar
+                </button>
+                <button type="submit" class="btn-primary bg-purple-500 hover:bg-purple-600">
+                    Crear Rol
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,29 @@
+<div id="modal-editar-rol" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Editar Rol</h3>
+            <button type="button" class="modal-close" onclick="closeModal('modal-editar-rol')">&times;</button>
+        </div>
+        <form id="editRoleForm" class="space-y-4">
+            <input type="hidden" id="editRoleId" name="id">
+            <div class="form-group">
+                <label for="editRoleName" class="form-label">Nombre del Rol</label>
+                <input type="text" id="editRoleName" name="name" required 
+                       class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="editRoleDescription" class="form-label">Descripción</label>
+                <textarea id="editRoleDescription" name="description" rows="3" 
+                          class="form-control"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-4">
+                <button type="button" onclick="closeModal('modal-editar-rol')" class="btn-secondary">
+                    Cancelar
+                </button>
+                <button type="submit" class="btn-primary bg-purple-500 hover:bg-purple-600">
+                    Actualizar Rol
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

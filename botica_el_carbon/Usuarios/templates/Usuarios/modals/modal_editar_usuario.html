@@ -1,0 +1,46 @@
+<div id="modal-editar-usuario" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Editar Usuario</h3>
+            <button type="button" class="modal-close" onclick="closeModal('modal-editar-usuario')">&times;</button>
+        </div>
+        <form id="editUserForm" class="space-y-4">
+            <input type="hidden" id="editUserId" name="id">
+            <div class="form-group">
+                <label for="editUsername" class="form-label">Nombre de Usuario</label>
+                <input type="text" id="editUsername" name="username" required 
+                       class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="editEmail" class="form-label">Email</label>
+                <input type="email" id="editEmail" name="email" required 
+                       class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="editUserRole" class="form-label">Rol</label>
+                <select id="editUserRole" name="role" required class="form-control">
+                    <option value="administrador">Administrador</option>
+                    <option value="vendedor">Vendedor</option>
+                    <option value="cajero">Cajero</option>
+                    <option value="supervisor">Supervisor</option>
+                    <option value="gerente">Gerente</option>
+                    <option value="farmaceuta">Farmaceuta</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="newPassword" class="form-label">Nueva Contraseña (opcional)</label>
+                <input type="password" id="newPassword" name="password" 
+                       class="form-control">
+                <small class="text-gray-500">Dejar vacío para mantener la contraseña actual</small>
+            </div>
+            <div class="flex justify-end gap-2 pt-4">
+                <button type="button" onclick="closeModal('modal-editar-usuario')" class="btn-secondary">
+                    Cancelar
+                </button>
+                <button type="submit" class="btn-primary bg-blue-500 hover:bg-blue-600">
+                    Actualizar Usuario
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

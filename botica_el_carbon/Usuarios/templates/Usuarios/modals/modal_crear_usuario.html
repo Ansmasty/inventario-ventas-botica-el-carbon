@@ -1,0 +1,45 @@
+<div id="modal-crear-usuario" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Agregar Nuevo Usuario</h3>
+            <button type="button" class="modal-close" onclick="closeModal('modal-crear-usuario')">&times;</button>
+        </div>
+        <form id="userForm" class="space-y-4">
+            <div class="form-group">
+                <label for="username" class="form-label">Nombre de Usuario</label>
+                <input type="text" id="username" name="username" required 
+                       class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" id="email" name="email" required 
+                       class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="password" class="form-label">Contraseña</label>
+                <input type="password" id="password" name="password" required 
+                       class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="userRole" class="form-label">Rol</label>
+                <select id="userRole" name="role" required class="form-control">
+                    <option value="">Seleccionar rol...</option>
+                    <option value="administrador">Administrador</option>
+                    <option value="vendedor">Vendedor</option>
+                    <option value="cajero">Cajero</option>
+                    <option value="supervisor">Supervisor</option>
+                    <option value="gerente">Gerente</option>
+                    <option value="farmaceuta">Farmaceuta</option>
+                </select>
+            </div>
+            <div class="flex justify-end gap-2 pt-4">
+                <button type="button" onclick="closeModal('modal-crear-usuario')" class="btn-secondary">
+                    Cancelar
+                </button>
+                <button type="submit" class="btn-primary bg-blue-500 hover:bg-blue-600">
+                    Crear Usuario
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
