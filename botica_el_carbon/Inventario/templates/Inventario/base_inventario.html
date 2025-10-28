@@ -24,6 +24,7 @@
             <a href="{% url 'inventario:entrada_stock' %}" class="block px-4 py-2 rounded hover:bg-blue-700 transition">Entradas</a>
             <a href="{% url 'inventario:stock_critico' %}" class="block px-4 py-2 rounded hover:bg-blue-700 transition">Stock Crítico</a>
             <a href="{% url 'inventario:sin_stock' %}" class="block px-4 py-2 rounded hover:bg-blue-700 transition">Sin Stock</a>
+            <a href="{% url 'ventas:lista_ventas' %}" class="block px-4 py-2 rounded hover:bg-blue-700 transition">Últimas Ventas</a>
             <a href="{% url 'inventario:reportes' %}" class="block px-4 py-2 rounded hover:bg-blue-700 transition">Reportes</a>
         </nav>
         <div class="px-6 py-3 border-t border-b border-blue-700 text-base font-medium flex items-center space-x-2">
@@ -55,9 +56,6 @@
         <!-- Aquí va el contenido de cada vista -->
         {% endblock %}
     </main>
-
-
-
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="{% static 'js/General.js' %}"></script>

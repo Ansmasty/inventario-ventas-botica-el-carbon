@@ -1,0 +1,238 @@
+{% extends "Inventario/base_inventario.html" %}
+{% block title %}Detalle de Venta | Ventas{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold">Detalle de Venta</h1>
+    <div class="space-x-2">
+        <a href="{% url 'ventas:lista_ventas' %}" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+            Volver a Lista
+        </a>
+        {% if venta.estado == 'completada' %}
+            <button onclick="confirmarCancelacion({{ venta.pk }}, '{{ venta.numero_de_factura }}')"
+                    class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
+                Cancelar Venta
+            </button>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Información general de la venta -->
+<div class="bg-white rounded-lg shadow p-6 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+            <span class="font-medium text-gray-700">Número de Factura:</span>
+            <div class="font-mono text-lg">{{ venta.numero_de_factura }}</div>
+        </div>
+        <div>
+            <span class="font-medium text-gray-700">Fecha:</span>
+            <div class="text-lg">{{ venta.fecha|date:"d/m/Y H:i" }}</div>
+        </div>
+        <div>
+            <span class="font-medium text-gray-700">Estado:</span>
+            <div>
+                {% if venta.estado == 'completada' %}
+                    <span class="bg-green-100 text-green-800 px-3 py-1 rounded">Completada</span>
+                {% elif venta.estado == 'pendiente' %}
+                    <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded">Pendiente</span>
+                {% else %}
+                    <span class="bg-red-100 text-red-800 px-3 py-1 rounded">Cancelada</span>
+                {% endif %}
+            </div>
+        </div>
+        <div>
+            <span class="font-medium text-gray-700">Total:</span>
+            <div class="text-lg font-bold text-green-600">${{ venta.total|floatformat:0 }}</div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-4 border-t">
+        <div>
+            <span class="font-medium text-gray-700">Cliente:</span>
+            <div>
+                {% if venta.cliente %}
+                    {{ venta.cliente.nombre }} {{ venta.cliente.apellido }}
+                    <br><small class="text-gray-500">RUT: {{ venta.cliente.dni }}</small>
+                    {% if venta.cliente.telefono %}
+                        <br><small class="text-gray-500">Tel: {{ venta.cliente.telefono }}</small>
+                    {% endif %}
+                {% else %}
+                    <span class="text-gray-500">Consumidor Final</span>
+                {% endif %}
+            </div>
+        </div>
+        <div>
+            <span class="font-medium text-gray-700">Vendedor:</span>
+            <div>{{ venta.vendedor.get_full_name|default:venta.vendedor.username }}</div>
+        </div>
+    </div>
+
+    {% if venta.notas %}
+    <div class="mt-4 pt-4 border-t">
+        <span class="font-medium text-gray-700">Notas:</span>
+        <div class="mt-1 text-gray-600">{{ venta.notas }}</div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Detalle de productos -->
+<div class="bg-white rounded-lg shadow">
+    <div class="p-4 border-b">
+        <h2 class="text-lg font-semibold">Productos Vendidos</h2>
+    </div>
+    
+    <div class="overflow-x-auto">
+        <table class="min-w-full">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-4 py-3 text-left">Código</th>
+                    <th class="px-4 py-3 text-left">Producto</th>
+                    <th class="px-4 py-3 text-left">Cantidad</th>
+                    <th class="px-4 py-3 text-left">Precio Unitario</th>
+                    <th class="px-4 py-3 text-left">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for detalle in venta.detalles.all %}
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="px-4 py-3 font-mono">{{ detalle.producto.Codigo_de_Barras }}</td>
+                    <td class="px-4 py-3">
+                        <div class="font-medium">{{ detalle.producto.Nombre }}</div>
+                        <div class="text-sm text-gray-500">{{ detalle.producto.laboratorio_principal }}</div>
+                    </td>
+                    <td class="px-4 py-3">{{ detalle.cantidad }}</td>
+                    <td class="px-4 py-3">${{ detalle.precio_unitario|floatformat:0 }}</td>
+                    <td class="px-4 py-3 font-semibold">${{ detalle.subtotal|floatformat:0 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot class="bg-gray-50">
+                <tr>
+                    <th colspan="4" class="px-4 py-3 text-right font-semibold">Total:</th>
+                    <th class="px-4 py-3 font-bold text-green-600">${{ venta.total|floatformat:0 }}</th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+<!-- Logs de la venta si hay cancelaciones -->
+{% if logs_venta %}
+<div class="bg-white rounded-lg shadow mt-6">
+    <div class="p-4 border-b">
+        <h2 class="text-lg font-semibold">Historial de Cambios</h2>
+    </div>
+    
+    <div class="p-4">
+        {% for log in logs_venta %}
+        <div class="flex items-start space-x-3 mb-4 last:mb-0">
+            <div class="flex-shrink-0">
+                {% if log.accion == 'cancelacion' %}
+                    <i class='bx bx-error text-red-500 text-xl'></i>
+                {% else %}
+                    <i class='bx bx-info-circle text-blue-500 text-xl'></i>
+                {% endif %}
+            </div>
+            <div class="flex-1">
+                <div class="font-medium">{{ log.get_accion_display }}</div>
+                <div class="text-sm text-gray-600">{{ log.descripcion }}</div>
+                <div class="text-xs text-gray-500 mt-1">
+                    {{ log.fecha|date:"d/m/Y H:i" }} - {{ log.usuario.get_full_name|default:log.usuario.username }}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Modal de confirmación para cancelar venta -->
+<div id="modal_cancelar" class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 hidden">
+    <div class="bg-white rounded-xl shadow-2xl p-8 flex flex-col items-center max-w-md w-full">
+        <i class='bx bx-error text-red-600 text-6xl mb-4'></i>
+        <h3 class="text-xl font-bold mb-2 text-gray-800">¿Cancelar Venta?</h3>
+        <p class="text-gray-600 mb-6 text-center">
+            Esta acción cancelará la venta <span id="factura_numero" class="font-mono font-bold"></span> 
+            y restaurará el stock de los productos. Esta acción quedará registrada en el sistema.
+        </p>
+        <div class="w-full mb-4">
+            <label class="block text-sm font-medium mb-2">Motivo de cancelación:</label>
+            <textarea id="motivo_cancelacion" 
+                      class="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-red-400" 
+                      rows="3" 
+                      placeholder="Describe el motivo de la cancelación..."></textarea>
+        </div>
+        <div class="flex gap-4">
+            <button id="confirmar_cancelacion" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg font-bold flex items-center gap-2">
+                <i class='bx bx-check'></i>
+                <span>Sí, Cancelar</span>
+            </button>
+            <button onclick="cerrarModalCancelacion()" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-lg font-bold flex items-center gap-2">
+                <i class='bx bx-x'></i>
+                <span>No</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+let ventaACancelar = null;
+
+function confirmarCancelacion(ventaId, numeroFactura) {
+    ventaACancelar = ventaId;
+    document.getElementById('factura_numero').textContent = numeroFactura;
+    document.getElementById('modal_cancelar').classList.remove('hidden');
+}
+
+function cerrarModalCancelacion() {
+    document.getElementById('modal_cancelar').classList.add('hidden');
+    ventaACancelar = null;
+    document.getElementById('motivo_cancelacion').value = '';
+}
+
+document.getElementById('confirmar_cancelacion').addEventListener('click', function() {
+    if (ventaACancelar) {
+        const motivo = document.getElementById('motivo_cancelacion').value.trim();
+        if (!motivo) {
+            alert('Por favor, proporciona un motivo para la cancelación.');
+            return;
+        }
+
+        // Procesar cancelación
+        fetch(`/ventas/cancelar/${ventaACancelar}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({
+                motivo: motivo
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error al cancelar la venta: ' + data.error);
+            }
+        });
+    }
+});
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}
