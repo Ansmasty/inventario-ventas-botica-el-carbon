@@ -39,8 +39,9 @@
             <div class="relative mb-4">
                 <input id="buscador" type="text" autocomplete="off" placeholder="Nombre del producto"
                     class="w-full px-4 py-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400 text-base h-12">
-                <ul id="sugerencias" class="absolute left-0 right-0 bg-white border rounded shadow z-10 mt-1 hidden"></ul>
+                <ul id="sugerencias" class="absolute left-0 right-0 bg-white border rounded shadow-lg z-10 mt-1 hidden max-h-80 overflow-y-auto"></ul>
             </div>
+            
             <!-- Código de barras -->
             <label for="codigo_barras" class="block text-gray-700 font-semibold mb-1 mt-2">
                 <i class='bx bx-barcode mr-1'></i>Escanear código de barras
@@ -53,13 +54,16 @@
                     <span class="hidden sm:inline">Añadir</span>
                 </button>
             </div>
+            
             <!-- Nombre y cantidad -->
             <div class="mb-4">
                 <label for="nombre_producto" class="block text-gray-700 font-semibold mb-1">
-                    <i class='bx bx-package mr-1'></i>Producto
+                    <i class='bx bx-package mr-1'></i>Producto seleccionado
                 </label>
                 <input id="nombre_producto" type="text" readonly class="w-full px-4 py-3 border rounded bg-gray-100 text-gray-700 text-base h-12">
+                <div id="info_producto"></div>
             </div>
+            
             <div class="mb-4 flex gap-2 items-end">
                 <div class="flex-1">
                     <label for="cantidad" class="block text-gray-700 font-semibold mb-1">
@@ -73,13 +77,14 @@
                     <span class="hidden sm:inline">Añadir</span>
                 </button>
             </div>
+            
             <!-- Cliente -->
             <div class="mt-8 flex items-end gap-2">
                 <div class="flex-1">
                     <label for="rut_cliente" class="block text-gray-700 font-semibold mb-1">
                         <i class='bx bx-id-card mr-1'></i>RUT Cliente (opcional)
                     </label>
-                    <input id="rut_cliente" name="rut_cliente" type="text" placeholder="Ej: 12.345.678-9"
+                    <input id="rut_cliente" name="rut_cliente" type="text" placeholder="Ej: 12345678-9"
                         class="w-full px-4 py-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-400 text-base h-12">
                 </div>
                 <button id="btn_nuevo_cliente" type="button"
@@ -96,15 +101,15 @@
         <div class="flex flex-col md:flex-row md:items-center gap-6">
             <div>
                 <span class="font-semibold text-gray-700">Subtotal:</span>
-                <span id="subtotal" class="ml-2 text-gray-800">$ 0.00</span>
+                <span id="subtotal" class="ml-2 text-gray-800">$ 0</span>
             </div>
             <div>
                 <span class="font-semibold text-gray-700">IVA (19%):</span>
-                <span id="iva" class="ml-2 text-gray-800">$ 0.00</span>
+                <span id="iva" class="ml-2 text-gray-800">$ 0</span>
             </div>
             <div>
                 <span class="font-semibold text-gray-700">Total:</span>
-                <span id="total" class="ml-2 text-green-700 font-bold text-lg">$ 0.00</span>
+                <span id="total" class="ml-2 text-green-700 font-bold text-lg">$ 0</span>
             </div>
         </div>
         <div class="flex flex-col md:flex-row md:items-center gap-4">
@@ -121,7 +126,7 @@
                 <input id="monto_entregado" type="number" min="0" step="1" placeholder="Monto entregado"
                     class="px-4 py-3 border rounded focus:outline-none focus:ring-2 focus:ring-yellow-400 w-41 text-base h-12">
                 <span class="font-semibold text-gray-700">Vuelto:</span>
-                <span id="vuelto" class="ml-2 text-green-700 font-bold">$ 0.00</span>
+                <span id="vuelto" class="ml-2 text-green-700 font-bold">$ 0</span>
             </div>
             <button id="btn_vender" class="bg-green-700 hover:bg-green-800 text-white font-bold px-8 rounded-lg transition ml-4 h-12 text-base flex items-center gap-2">
                 <i class='bx bx-cart'></i>
@@ -130,7 +135,7 @@
         </div>
     </footer>
 
-    <!-- Modal de confirmación (oculto por defecto) -->
+    <!-- Modal de confirmación -->
     <div id="modal_confirmacion" class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 hidden">
         <div class="bg-white rounded-xl shadow-2xl p-8 flex flex-col items-center max-w-sm w-full">
             <i class='bx bx-check-circle text-green-600 text-6xl mb-4'></i>
@@ -145,7 +150,6 @@
                     <i class='bx bx-x'></i>
                     <span class="hidden sm:inline">No</span>
                 </button>
-                <!-- Botón de previsualización de voucher -->
                 <button id="previsualizar_voucher" type="button" class="bg-indigo-500 hover:bg-indigo-600 text-white px-6 py-2 rounded-lg font-bold flex items-center gap-2">
                     <i class='bx bx-show'></i>
                     <span class="hidden sm:inline">Previsualizar</span>
@@ -153,7 +157,8 @@
             </div>
         </div>
     </div>
-<!-- Modal Añadir Cliente -->
+
+    <!-- Modal Añadir Cliente -->
     <div id="modal_cliente" class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 hidden">
         <div class="bg-white rounded-xl shadow-2xl p-8 flex flex-col items-center max-w-md w-full">
             <h3 class="text-xl font-bold mb-4 text-gray-800">Añadir Cliente</h3>
@@ -200,8 +205,11 @@
                     </button>
                 </div>
             </form>
+            <div id="cliente_error" class="text-red-500 text-sm mt-2"></div>
         </div>
     </div>
+
+    <!-- Modal Voucher -->
     <div id="modal_voucher" class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 hidden">
         <div class="bg-white rounded-xl shadow-2xl p-8 flex flex-col items-center max-w-md w-full" id="voucher_content">
             <h3 class="text-xl font-bold mb-2 text-gray-800 flex items-center gap-2">

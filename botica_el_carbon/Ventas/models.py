@@ -57,3 +57,25 @@ class DetalleVenta(models.Model):
         verbose_name = 'Detalle de Venta'
         verbose_name_plural = 'Detalles de Ventas'
         ordering = ['venta', 'producto']
+
+class LogVenta(models.Model):
+    ACCION_CHOICES = [
+        ('creacion', 'Creación'),
+        ('cancelacion', 'Cancelación'),
+        ('modificacion', 'Modificación'),
+    ]
+    
+    venta = models.ForeignKey(Venta, on_delete=models.CASCADE, related_name='logs')
+    usuario = models.ForeignKey(User, on_delete=models.CASCADE)
+    accion = models.CharField(max_length=20, choices=ACCION_CHOICES)
+    descripcion = models.TextField()
+    fecha = models.DateTimeField(auto_now_add=True)
+    datos_adicionales = models.JSONField(default=dict, blank=True)
+    
+    def __str__(self):
+        return f"Log {self.get_accion_display()} - Venta #{self.venta.id}"
+    
+    class Meta:
+        verbose_name = 'Log de Venta'
+        verbose_name_plural = 'Logs de Ventas'
+        ordering = ['-fecha']
