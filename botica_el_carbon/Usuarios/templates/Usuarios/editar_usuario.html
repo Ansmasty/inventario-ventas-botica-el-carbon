@@ -1,0 +1,152 @@
+{% extends "Usuarios/base_usuarios.html" %}
+{% block title %}Editar Usuario | Gestión{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold">Editar Usuario: {{ usuario.username }}</h1>
+    <a href="{% url 'lista_usuarios' %}" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 flex items-center gap-2">
+        <i class='bx bx-arrow-back'></i>
+        Volver a Lista
+    </a>
+</div>
+
+<div class="bg-white rounded-lg shadow p-6 max-w-2xl">
+    <form method="POST" class="space-y-6">
+        {% csrf_token %}
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class='bx bx-user mr-1'></i>Nombre de usuario *
+                </label>
+                {{ form.username }}
+                {% if form.username.errors %}
+                    <div class="text-red-500 text-sm mt-1">{{ form.username.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class='bx bx-envelope mr-1'></i>Email
+                </label>
+                {{ form.email }}
+                {% if form.email.errors %}
+                    <div class="text-red-500 text-sm mt-1">{{ form.email.errors.0 }}</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class='bx bx-rename mr-1'></i>Nombre
+                </label>
+                {{ form.first_name }}
+                {% if form.first_name.errors %}
+                    <div class="text-red-500 text-sm mt-1">{{ form.first_name.errors.0 }}</div>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class='bx bx-rename mr-1'></i>Apellido
+                </label>
+                {{ form.last_name }}
+                {% if form.last_name.errors %}
+                    <div class="text-red-500 text-sm mt-1">{{ form.last_name.errors.0 }}</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    <i class='bx bx-shield mr-1'></i>Rol *
+                </label>
+                {{ form.rol }}
+                {% if form.rol.errors %}
+                    <div class="text-red-500 text-sm mt-1">{{ form.rol.errors.0 }}</div>
+                {% endif %}
+                <div class="mt-2 text-xs text-gray-600">
+                    <div class="space-y-1">
+                        <div><strong>Administrador:</strong> Acceso completo al sistema</div>
+                        <div><strong>Vendedor:</strong> Solo acceso a ventas</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex items-start">
+                <div class="flex items-center h-5">
+                    {{ form.is_active }}
+                </div>
+                <div class="ml-3 text-sm">
+                    <label for="{{ form.is_active.id_for_label }}" class="font-medium text-gray-700">Usuario activo</label>
+                    <p class="text-gray-500">Si está desactivado, el usuario no podrá iniciar sesión</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sección de cambio de contraseña -->
+        <div class="border-t pt-6">
+            <div class="flex items-center mb-4">
+                {{ form.cambiar_password }}
+                <label for="{{ form.cambiar_password.id_for_label }}" class="font-medium text-gray-700">Cambiar contraseña</label>
+            </div>
+            
+            <div id="password-fields" class="grid grid-cols-1 md:grid-cols-2 gap-6" style="display: none;">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class='bx bx-lock mr-1'></i>Nueva contraseña
+                    </label>
+                    {{ form.password }}
+                    {% if form.password.errors %}
+                        <div class="text-red-500 text-sm mt-1">{{ form.password.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class='bx bx-lock-alt mr-1'></i>Confirmar nueva contraseña
+                    </label>
+                    {{ form.password_confirm }}
+                    {% if form.password_confirm.errors %}
+                        <div class="text-red-500 text-sm mt-1">{{ form.password_confirm.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        {% if form.non_field_errors %}
+            <div class="text-red-500 text-sm">
+                {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
+        <div class="flex space-x-4 pt-4">
+            <button type="submit" class="bg-blue-500 text-white px-6 py-2 rounded hover:bg-blue-600 flex items-center gap-2">
+                <i class='bx bx-save'></i>
+                Actualizar Usuario
+            </button>
+            <a href="{% url 'lista_usuarios' %}" class="bg-gray-500 text-white px-6 py-2 rounded hover:bg-gray-600 flex items-center gap-2">
+                <i class='bx bx-x'></i>
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cambiarPasswordCheckbox = document.getElementById('{{ form.cambiar_password.id_for_label }}');
+    const passwordFields = document.getElementById('password-fields');
+    
+    cambiarPasswordCheckbox.addEventListener('change', function() {
+        passwordFields.style.display = this.checked ? 'grid' : 'none';
+    });
+});
+</script>
+{% endblock %}
