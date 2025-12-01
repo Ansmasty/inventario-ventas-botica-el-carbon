@@ -1,0 +1,96 @@
+{% extends "Inventario/base_inventario.html" %}
+{% block title %}Detalle Cliente | {{ cliente.nombre_completo }}{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-2xl font-bold">Detalle del Cliente</h1>
+    <div class="flex gap-2">
+        <a href="{% url 'clientes:editar_cliente' cliente.pk %}" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 flex items-center gap-2">
+            <i class='bx bx-edit'></i>
+            Editar
+        </a>
+        <a href="{% url 'clientes:lista_clientes' %}" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 flex items-center gap-2">
+            <i class='bx bx-arrow-back'></i>
+            Volver
+        </a>
+    </div>
+</div>
+
+<!-- Información del cliente -->
+<div class="bg-white rounded-lg shadow p-6 mb-6">
+    <div class="flex items-center mb-4">
+        <div class="h-16 w-16 bg-blue-500 rounded-full flex items-center justify-center mr-4">
+            <i class='bx bx-user text-white text-3xl'></i>
+        </div>
+        <div>
+            <h2 class="text-2xl font-bold text-gray-900">{{ cliente.nombre_completo }}</h2>
+            <p class="text-gray-600">Cliente ID: #{{ cliente.id }}</p>
+        </div>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div>
+            <span class="font-medium text-gray-700">RUT:</span>
+            <div class="font-mono text-lg">{{ cliente.dni }}</div>
+        </div>
+        <div>
+            <span class="font-medium text-gray-700">Teléfono:</span>
+            <div>{{ cliente.telefono|default:"No especificado" }}</div>
+        </div>
+        <div>
+            <span class="font-medium text-gray-700">Dirección:</span>
+            <div>{{ cliente.direccion|default:"No especificada" }}</div>
+        </div>
+        <div>
+            <span class="font-medium text-gray-700">Fecha de registro:</span>
+            <div>{{ cliente.fecha_de_registro|date:"d/m/Y"|default:"No especificada" }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Historial de compras -->
+<div class="bg-white rounded-lg shadow">
+    <div class="p-4 border-b">
+        <h3 class="text-lg font-semibold">Historial de Compras</h3>
+    </div>
+    
+    {% if ventas_recientes %}
+    <div class="overflow-x-auto">
+        <table class="min-w-full">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-4 py-3 text-left">Fecha</th>
+                    <th class="px-4 py-3 text-left">Factura</th>
+                    <th class="px-4 py-3 text-left">Total</th>
+                    <th class="px-4 py-3 text-left">Estado</th>
+                    <th class="px-4 py-3 text-left">Vendedor</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for venta in ventas_recientes %}
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="px-4 py-3">{{ venta.fecha|date:"d/m/Y H:i" }}</td>
+                    <td class="px-4 py-3 font-mono">{{ venta.numero_de_factura }}</td>
+                    <td class="px-4 py-3 font-semibold text-green-600">${{ venta.total|floatformat:0 }}</td>
+                    <td class="px-4 py-3">
+                        {% if venta.estado == 'completada' %}
+                            <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">Completada</span>
+                        {% elif venta.estado == 'pendiente' %}
+                            <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-xs">Pendiente</span>
+                        {% else %}
+                            <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs">Cancelada</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3">{{ venta.vendedor.get_full_name|default:venta.vendedor.username }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="p-8 text-center text-gray-500">
+        Este cliente aún no ha realizado compras.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

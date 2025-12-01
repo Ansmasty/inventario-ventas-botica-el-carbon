@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
+import re
 # Create your models here.
 
 class Usuario(AbstractUser):
@@ -42,8 +43,26 @@ class Cliente(models.Model):
     direccion = models.CharField(max_length=200, blank=True, null=True)
     fecha_de_registro = models.DateField(auto_now_add=True, blank=True, null=True)
 
+    def clean_dni(self):
+        """Limpia y estandariza el formato del RUT/DNI"""
+        if self.dni:
+            # Remover puntos, espacios y guiones
+            cleaned = re.sub(r'[.\s-]', '', self.dni.upper())
+            # Añadir guión antes del último dígito si no existe
+            if len(cleaned) >= 2 and '-' not in cleaned:
+                cleaned = cleaned[:-1] + '-' + cleaned[-1]
+            self.dni = cleaned
+
+    def save(self, *args, **kwargs):
+        self.clean_dni()
+        super().save(*args, **kwargs)
+
     def __str__(self):
-        return f"{self.nombre} {self.apellido} - DNI: {self.dni}"
+        return f"{self.nombre} {self.apellido} - RUT: {self.dni}"
+    
+    @property
+    def nombre_completo(self):
+        return f"{self.nombre} {self.apellido}"
     
     class Meta:
         verbose_name = 'Cliente'
