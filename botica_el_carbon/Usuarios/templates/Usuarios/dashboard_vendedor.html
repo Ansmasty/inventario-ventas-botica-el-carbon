@@ -1,0 +1,96 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Vendedor | Botica El Carbón</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/General.css' %}">
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-6">
+                <div class="flex items-center">
+                    <i class='bx bx-store text-blue-600 text-3xl mr-3'></i>
+                    <h1 class="text-2xl font-bold text-gray-900">Botica El Carbón</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-right">
+                        <div class="text-sm font-medium text-gray-900">{{ request.user.get_full_name|default:request.user.username }}</div>
+                        <div class="text-xs text-gray-500">{{ request.user.get_rol_display }}</div>
+                    </div>
+                    <a href="{% url 'logout' %}" class="text-gray-400 hover:text-gray-600">
+                        <i class='bx bx-log-out text-xl'></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+        <!-- Welcome Section -->
+        <div class="px-4 py-6 sm:px-0">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-900 mb-2">
+                    ¡Bienvenido, {{ request.user.get_full_name|default:request.user.username }}!
+                </h2>
+                <p class="text-gray-600">Sistema de ventas - Botica El Carbón</p>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Nueva Venta -->
+                <a href="{% url 'ventas:formulario_ventas' %}" 
+                   class="bg-green-500 hover:bg-green-600 text-white rounded-xl p-8 text-center transition-colors shadow-lg">
+                    <i class='bx bx-cart-alt text-6xl mb-4'></i>
+                    <h3 class="text-xl font-bold mb-2">Nueva Venta</h3>
+                    <p class="text-green-100">Registrar nueva venta</p>
+                </a>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="mt-12 bg-white rounded-lg shadow p-6">
+                <h3 class="text-lg font-semibold mb-4">Acceso Rápido</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="flex items-center p-4 bg-gray-50 rounded-lg">
+                        <i class='bx bx-user text-blue-500 text-2xl mr-3'></i>
+                        <div>
+                            <div class="font-medium">Tu rol</div>
+                            <div class="text-gray-600">{{ request.user.get_rol_display }}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center p-4 bg-gray-50 rounded-lg">
+                        <i class='bx bx-time text-green-500 text-2xl mr-3'></i>
+                        <div>
+                            <div class="font-medium">Última conexión</div>
+                            <div class="text-gray-600">{{ request.user.last_login|date:"d/m/Y H:i"|default:"Primera vez" }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Information Card -->
+            <div class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-6">
+                <div class="flex items-start">
+                    <i class='bx bx-info-circle text-blue-500 text-2xl mr-3'></i>
+                    <div>
+                        <h4 class="text-blue-800 font-medium mb-2">Información importante</h4>
+                        <ul class="text-blue-700 space-y-1">
+                            <li>• Tu acceso está limitado al módulo de ventas</li>
+                            <li>• Puedes registrar nuevas ventas y ver el historial</li>
+                            <li>• Para otras funciones, contacta a un administrador</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="{% static 'js/General.js' %}"></script>
+</body>
+</html>
