@@ -11,11 +11,19 @@
 <body class="bg-gray-100 min-h-screen flex flex-col justify-between">
     <!-- Menú superior -->
     <div class="w-full max-w-6xl mx-auto mt-0 flex justify-end">
-        <a href="{% url 'ventas:dashboard' %}" 
-        class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold px-6 py-2 rounded transition shadow flex items-center gap-2">
-            <i class='bx bx-arrow-back text-xl'></i>
-            <span class="hidden sm:inline">Volver a menú</span>
-        </a>
+        {% if request.user.rol == 'vendedor' %}
+            <a href="{% url 'dashboard_vendedor' %}" 
+            class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold px-6 py-2 rounded transition shadow flex items-center gap-2">
+                <i class='bx bx-arrow-back text-xl'></i>
+                <span class="hidden sm:inline">Volver a menú</span>
+            </a>
+        {% else %}
+            <a href="{% url 'ventas:dashboard' %}" 
+            class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold px-6 py-2 rounded transition shadow flex items-center gap-2">
+                <i class='bx bx-arrow-back text-xl'></i>
+                <span class="hidden sm:inline">Volver a menú</span>
+            </a>
+        {% endif %}
     </div>
 
     <main class="flex flex-1 w-full max-w-6xl mx-auto mt-2 mb-4 gap-8">

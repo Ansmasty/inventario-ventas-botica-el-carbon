@@ -42,19 +42,18 @@
                 <p class="text-gray-600">Sistema de ventas - Botica El Carbón</p>
             </div>
 
-            <!-- Quick Actions -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- Nueva Venta -->
+            <!-- Quick Actions - Nueva Venta Centrada y Más Grande -->
+            <div class="flex justify-center mb-12">
                 <a href="{% url 'ventas:formulario_ventas' %}" 
-                   class="bg-green-500 hover:bg-green-600 text-white rounded-xl p-8 text-center transition-colors shadow-lg">
-                    <i class='bx bx-cart-alt text-6xl mb-4'></i>
-                    <h3 class="text-xl font-bold mb-2">Nueva Venta</h3>
-                    <p class="text-green-100">Registrar nueva venta</p>
+                   class="bg-green-500 hover:bg-green-600 text-white rounded-xl p-12 text-center transition-colors shadow-lg max-w-md">
+                    <i class='bx bx-cart-alt text-8xl mb-6'></i>
+                    <h3 class="text-2xl font-bold mb-3">Nueva Venta</h3>
+                    <p class="text-green-100 text-lg">Registrar nueva venta</p>
                 </a>
             </div>
 
             <!-- Quick Stats -->
-            <div class="mt-12 bg-white rounded-lg shadow p-6">
+            <div class="bg-white rounded-lg shadow p-6">
                 <h3 class="text-lg font-semibold mb-4">Acceso Rápido</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="flex items-center p-4 bg-gray-50 rounded-lg">
@@ -82,7 +81,7 @@
                         <h4 class="text-blue-800 font-medium mb-2">Información importante</h4>
                         <ul class="text-blue-700 space-y-1">
                             <li>• Tu acceso está limitado al módulo de ventas</li>
-                            <li>• Puedes registrar nuevas ventas y ver el historial</li>
+                            <li>• Puedes registrar nuevas ventas</li>
                             <li>• Para otras funciones, contacta a un administrador</li>
                         </ul>
                     </div>
