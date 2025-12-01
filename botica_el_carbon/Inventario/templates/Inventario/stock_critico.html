@@ -1,0 +1,160 @@
+{% extends "Inventario/base_inventario.html" %}
+{% block title %}Stock Crítico | Inventario{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <div>
+        <h1 class="text-2xl font-bold text-red-600">Productos con Stock Crítico</h1>
+        <p class="text-gray-600">Productos que han alcanzado o están por debajo del umbral crítico</p>
+    </div>
+    <div class="space-x-2">
+        <a href="{% url 'inventario:lista_productos' %}" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+            Ver Todos los Productos
+        </a>
+        <a href="{% url 'inventario:entrada_stock' %}" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
+            Registrar Entrada
+        </a>
+    </div>
+</div>
+
+<!-- Alerta de stock crítico -->
+{% if total_criticos > 0 %}
+<div class="bg-red-50 border-l-4 border-red-400 p-4 mb-6">
+    <div class="flex">
+        <div class="flex-shrink-0">
+            <i class='bx bx-error text-red-400 text-xl'></i>
+        </div>
+        <div class="ml-3">
+            <p class="text-sm text-red-700">
+                <strong>¡Atención!</strong> Hay {{ total_criticos }} producto{{ total_criticos|pluralize }} con stock crítico que requieren reposición inmediata.
+            </p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Tabla de productos críticos -->
+<div class="bg-white rounded-lg shadow">
+    <div class="p-4 border-b bg-red-50">
+        <h2 class="font-semibold text-red-800">
+            <i class='bx bx-error mr-2'></i>
+            Productos Críticos: {{ total_criticos }}
+        </h2>
+    </div>
+    
+    {% if productos_con_info %}
+    <div class="overflow-x-auto">
+        <table class="min-w-full">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-4 py-3 text-left">Urgencia</th>
+                    <th class="px-4 py-3 text-left">Código</th>
+                    <th class="px-4 py-3 text-left">Producto</th>
+                    <th class="px-4 py-3 text-left">Laboratorio</th>
+                    <th class="px-4 py-3 text-left">Stock Actual</th>
+                    <th class="px-4 py-3 text-left">Stock Crítico</th>
+                    <th class="px-4 py-3 text-left">Porcentaje</th>
+                    <th class="px-4 py-3 text-left">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in productos_con_info %}
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="px-4 py-3">
+                        {% if item.urgencia == 'alta' %}
+                            <span class="bg-red-500 text-white px-2 py-1 rounded text-xs font-bold">
+                                <i class='bx bx-error-circle'></i> ALTA
+                            </span>
+                        {% elif item.urgencia == 'media' %}
+                            <span class="bg-orange-500 text-white px-2 py-1 rounded text-xs font-bold">
+                                <i class='bx bx-error'></i> MEDIA
+                            </span>
+                        {% else %}
+                            <span class="bg-yellow-500 text-white px-2 py-1 rounded text-xs font-bold">
+                                <i class='bx bx-time'></i> BAJA
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3 font-mono text-sm">{{ item.producto.Codigo_de_Barras }}</td>
+                    <td class="px-4 py-3">
+                        <div class="font-medium">{{ item.producto.Nombre }}</div>
+                        {% if item.producto.Genérico %}
+                            <div class="text-sm text-gray-500">{{ item.producto.Genérico }}</div>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3">{{ item.producto.laboratorio_principal|default:"No especificado" }}</td>
+                    <td class="px-4 py-3">
+                        <span class="font-bold {% if item.producto.Stock == 0 %}text-red-600{% else %}text-orange-600{% endif %}">
+                            {{ item.producto.Stock }}
+                        </span>
+                        {% if item.producto.Stock == 0 %}
+                            <span class="text-red-500 text-xs ml-1">SIN STOCK</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3">{{ item.producto.Stock_Critico }}</td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center">
+                            <div class="w-16 bg-gray-200 rounded-full h-2 mr-2">
+                                <div class="bg-{% if item.urgencia == 'alta' %}red{% elif item.urgencia == 'media' %}orange{% else %}yellow{% endif %}-500 h-2 rounded-full" 
+                                     style="width: {{ item.porcentaje_critico|floatformat:0 }}%"></div>
+                            </div>
+                            <span class="text-xs font-medium">{{ item.porcentaje_critico }}%</span>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3">
+                        <div class="flex space-x-2">
+                            <a href="{% url 'inventario:entrada_stock_producto' item.producto.pk %}" 
+                               class="bg-green-600 hover:bg-green-700 text-white px-2 py-1 rounded text-xs">
+                                <i class='bx bx-plus'></i> Agregar Stock
+                            </a>
+                            <a href="{% url 'inventario:detalle_producto' item.producto.pk %}" 
+                               class="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded text-xs">
+                                <i class='bx bx-detail'></i> Ver
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="p-8 text-center text-gray-500">
+        <i class='bx bx-check-circle text-green-500 text-6xl mb-4'></i>
+        <h3 class="text-lg font-medium text-gray-900 mb-2">¡Excelente!</h3>
+        <p>No hay productos con stock crítico en este momento.</p>
+        <p class="text-sm">Todos los productos tienen stock suficiente.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Sección de recomendaciones -->
+{% if productos_con_info %}
+<div class="mt-8 bg-blue-50 rounded-lg p-6">
+    <h3 class="text-lg font-semibold text-blue-800 mb-4">
+        <i class='bx bx-bulb mr-2'></i>
+        Recomendaciones
+    </h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white p-4 rounded border border-blue-200">
+            <h4 class="font-medium text-blue-700 mb-2">
+                <i class='bx bx-trending-up mr-1'></i>
+                Priorizar Reposición
+            </h4>
+            <p class="text-sm text-gray-600">
+                Enfócate primero en los productos marcados como "ALTA" urgencia, especialmente aquellos sin stock.
+            </p>
+        </div>
+        <div class="bg-white p-4 rounded border border-blue-200">
+            <h4 class="font-medium text-blue-700 mb-2">
+                <i class='bx bx-cog mr-1'></i>
+                Ajustar Stock Crítico
+            </h4>
+            <p class="text-sm text-gray-600">
+                Considera aumentar el stock crítico de productos que se agotan frecuentemente.
+            </p>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
