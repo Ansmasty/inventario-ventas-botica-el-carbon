@@ -38,6 +38,15 @@
             <a href="{% url 'ventas:lista_ventas' %}" class="block px-4 py-2 rounded hover:bg-blue-700 transition">Últimas Ventas</a>
 
             <div class="border-t border-blue-700 my-2"></div>
+            <div class="text-blue-300 text-sm font-semibold px-4 py-2">CLIENTES</div>
+            <a href="{% url 'clientes:lista_clientes' %}" class="block px-4 py-2 rounded hover:bg-blue-700 transition">
+                <i class='bx bx-group mr-2'></i>Lista de Clientes
+            </a>
+            <a href="{% url 'clientes:crear_cliente' %}" class="block px-4 py-2 rounded hover:bg-blue-700 transition">
+                <i class='bx bx-user-plus mr-2'></i>Nuevo Cliente
+            </a>
+
+            <div class="border-t border-blue-700 my-2"></div>
             <div class="text-blue-300 text-sm font-semibold px-4 py-2">ADMINISTRACIÓN</div>
             <a href="{% url 'lista_usuarios' %}" class="block px-4 py-2 rounded hover:bg-blue-700 transition">
                 <i class='bx bx-group mr-2'></i>Gestión de Usuarios
