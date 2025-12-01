@@ -112,21 +112,6 @@ def editar_usuario(request, pk):
 
 @login_required
 @user_passes_test(es_administrador)
-def eliminar_usuario(request, pk):
-    """Vista para eliminar un usuario"""
-    usuario = get_object_or_404(Usuario, pk=pk)
-    
-    if request.method == 'POST':
-        if usuario.pk == request.user.pk:
-            return JsonResponse({'success': False, 'error': 'No puedes eliminar tu propio usuario'})
-        
-        usuario.delete()
-        return JsonResponse({'success': True})
-    
-    return JsonResponse({'success': False, 'error': 'Método no permitido'})
-
-@login_required
-@user_passes_test(es_administrador)
 def toggle_estado_usuario(request, pk):
     """Vista para activar/desactivar un usuario"""
     usuario = get_object_or_404(Usuario, pk=pk)
