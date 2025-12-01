@@ -1,103 +1,360 @@
 {% extends "Inventario/base_inventario.html" %}
+{% load inventario_extras %}
 {% block title %}Dashboard | Inventario{% endblock %}
 
 {% block content %}
+<!-- Alertas principales -->
+{% if productos_criticos > 0 %}
+<div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-4">
+    <div class="flex items-center">
+        <div class="flex-shrink-0">
+            <i class='bx bx-error text-yellow-400 text-xl'></i>
+        </div>
+        <div class="ml-3 flex-1">
+            <p class="text-sm text-yellow-700">
+                <strong>Atención:</strong> Hay {{ productos_criticos }} {{ productos_criticos|pluralize_es:"producto,productos" }} con stock crítico.
+            </p>
+        </div>
+        <div class="ml-3">
+            <a href="{% url 'inventario:stock_critico' %}" class="bg-yellow-100 hover:bg-yellow-200 text-yellow-800 px-3 py-1 rounded text-sm font-medium">
+                Ver Productos
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if productos_vencidos > 0 %}
+<div class="bg-red-50 border-l-4 border-red-500 p-4 mb-4">
+    <div class="flex items-center">
+        <div class="flex-shrink-0">
+            <i class='bx bx-error-circle text-red-500 text-xl'></i>
+        </div>
+        <div class="ml-3 flex-1">
+            <p class="text-sm text-red-700">
+                <strong>¡Urgente!</strong> Hay {{ productos_vencidos }} {{ productos_vencidos|pluralize_es:"producto vencido,productos vencidos" }} con stock.
+            </p>
+        </div>
+        <div class="ml-3">
+            <a href="{% url 'inventario:productos_vencidos' %}" class="bg-red-100 hover:bg-red-200 text-red-800 px-3 py-1 rounded text-sm font-medium">
+                Ver Productos
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if productos_por_vencer > 0 %}
+<div class="bg-blue-50 border-l-4 border-blue-400 p-4 mb-6">
+    <div class="flex items-center">
+        <div class="flex-shrink-0">
+            <i class='bx bx-time text-blue-400 text-xl'></i>
+        </div>
+        <div class="ml-3 flex-1">
+            <p class="text-sm text-blue-700">
+                <strong>Información:</strong> {{ productos_por_vencer }} {{ productos_por_vencer|pluralize_es:"producto vence,productos vencen" }} en los próximos 30 días.
+            </p>
+        </div>
+        <div class="ml-3">
+            <a href="{% url 'inventario:productos_por_vencer' %}" class="bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-1 rounded text-sm font-medium">
+                Ver Productos
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Grid de métricas principales -->
 <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-    <!-- Fila 1: 4 tarjetas -->
-    <div class="bg-red-400 rounded-lg p-4 flex items-center justify-between shadow">
+    <!-- Inventario -->
+    <div class="bg-blue-500 rounded-lg p-4 flex items-center justify-between shadow hover:shadow-lg transition-shadow">
         <div>
-            <div class="text-2xl font-bold text-white">--</div>
-            <div class="text-white text-sm">COMPRAS DEL MES</div>
+            <div class="text-2xl font-bold text-white">{{ total_productos }}</div>
+            <div class="text-white text-sm">PRODUCTOS</div>
         </div>
         <div>
-            <svg class="w-10 h-10 text-white opacity-30" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3h18v18H3V3z"></path></svg>
-        </div>
-    </div>
-    <div class="bg-green-500 rounded-lg p-4 flex items-center justify-between shadow">
-        <div>
-            <div class="text-2xl font-bold text-white">--</div>
-            <div class="text-white text-sm">VENTAS DEL DÍA</div>
-        </div>
-        <div>
-            <svg class="w-10 h-10 text-white opacity-30" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle></svg>
+            <i class='bx bx-package text-white text-4xl opacity-30'></i>
         </div>
     </div>
-    <div class="bg-indigo-500 rounded-lg p-4 flex items-center justify-between shadow">
+    
+    <!-- Ventas del día -->
+    <div class="bg-green-500 rounded-lg p-4 flex items-center justify-between shadow hover:shadow-lg transition-shadow">
         <div>
-            <div class="text-2xl font-bold text-white">--</div>
-            <div class="text-white text-sm">INVERTIDO EN STOCK</div>
+            <div class="text-2xl font-bold text-white">
+                {% if ventas_del_dia_monto > 0 %}
+                    {{ ventas_del_dia_monto|format_currency }}
+                {% else %}
+                    $0
+                {% endif %}
+            </div>
+            <div class="text-white text-sm">VENTAS HOY</div>
+            <div class="text-xs text-green-100 mt-1">
+                {{ ventas_del_dia_cantidad }} {{ ventas_del_dia_cantidad|pluralize_es:"venta,ventas" }}
+                {% if ventas_del_dia_cantidad == 0 %}
+                    <br><span class="text-green-200">Sin ventas registradas</span>
+                {% endif %}
+            </div>
         </div>
         <div>
-            <svg class="w-10 h-10 text-white opacity-30" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5"></rect></svg>
-        </div>
-    </div>
-    <div class="bg-blue-400 rounded-lg p-4 flex items-center justify-between shadow">
-        <div>
-            <div class="text-2xl font-bold text-white">--</div>
-            <div class="text-white text-sm">PROVEEDORES</div>
-        </div>
-        <div>
-            <svg class="w-10 h-10 text-white opacity-30" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 17v-2a4 4 0 014-4h10a4 4 0 014 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-        </div>
-    </div>
-    <!-- Fila 2: 3 tarjetas -->
-    <div class="bg-pink-400 rounded-lg p-4 flex items-center justify-between shadow">
-        <div>
-            <div class="text-2xl font-bold text-white">--</div>
-            <div class="text-white text-sm">CLIENTES</div>
-        </div>
-        <div>
-            <svg class="w-10 h-10 text-white opacity-30" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 20h5v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2h5"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <i class='bx bx-trending-up text-white text-4xl opacity-30'></i>
         </div>
     </div>
-    <div class="bg-cyan-400 rounded-lg p-4 flex items-center justify-between shadow">
+    
+    <!-- Stock crítico -->
+    <div class="{% if productos_criticos > 0 %}bg-orange-500 animate-pulse{% else %}bg-orange-400{% endif %} rounded-lg p-4 flex items-center justify-between shadow hover:shadow-lg transition-shadow">
         <div>
-            <div class="text-2xl font-bold text-white">--</div>
-            <div class="text-white text-sm">VENCERÁN EN 30 DÍAS</div>
+            <div class="text-2xl font-bold text-white">{{ productos_criticos }}</div>
+            <div class="text-white text-sm">STOCK CRÍTICO</div>
+            {% if productos_criticos > 0 %}
+                <div class="text-xs text-orange-100 mt-1">¡Requiere atención!</div>
+            {% endif %}
         </div>
         <div>
-            <svg class="w-10 h-10 text-white opacity-30" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8v4l3 3"></path><circle cx="12" cy="12" r="10"></circle></svg>
+            {% if productos_criticos > 0 %}
+                <i class='bx bx-error text-white text-4xl opacity-30'></i>
+            {% else %}
+                <i class='bx bx-check-circle text-white text-4xl opacity-30'></i>
+            {% endif %}
         </div>
     </div>
-    <div class="bg-red-500 rounded-lg p-4 flex items-center justify-between shadow">
+    
+    <!-- Sin stock -->
+    <div class="{% if productos_sin_stock > 0 %}bg-red-600 animate-pulse{% else %}bg-red-400{% endif %} rounded-lg p-4 flex items-center justify-between shadow hover:shadow-lg transition-shadow">
         <div>
-            <div class="text-2xl font-bold text-white">--</div>
-            <div class="text-white text-sm">PERECEDEROS</div>
+            <div class="text-2xl font-bold text-white">{{ productos_sin_stock }}</div>
+            <div class="text-white text-sm">SIN STOCK</div>
+            {% if productos_sin_stock > 0 %}
+                <div class="text-xs text-red-100 mt-1">¡Urgente!</div>
+            {% endif %}
         </div>
         <div>
-            <svg class="w-10 h-10 text-white opacity-30" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect width="20" height="20" x="2" y="2" rx="5"></rect></svg>
-        </div>
-    </div>
-    <div class="bg-yellow-400 rounded-lg p-4 flex items-center justify-between shadow">
-        <div>
-            <div class="text-2xl font-bold text-white">--</div>
-            <div class="text-white text-sm">PRODUCTOS INGRESADOS</div>
-        </div>
-        <div>
-            <svg class="w-10 h-10 text-white opacity-30" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12h18"></path><path d="M12 3v18"></path></svg>
+            {% if productos_sin_stock > 0 %}
+                <i class='bx bx-x-circle text-white text-4xl opacity-30'></i>
+            {% else %}
+                <i class='bx bx-check text-white text-4xl opacity-30'></i>
+            {% endif %}
         </div>
     </div>
 </div>
 
-<div class="bg-white rounded-lg shadow p-6">
-    <h2 class="text-lg font-semibold mb-4">ÚLTIMOS PRODUCTOS</h2>
-    <div class="overflow-x-auto">
-        <table class="min-w-full text-sm">
-            <thead>
-                <tr class="border-b">
-                    <th class="px-4 py-2 text-left">Barra/Interno</th>
-                    <th class="px-4 py-2 text-left">Producto</th>
-                    <th class="px-4 py-2 text-left">Marca</th>
-                    <th class="px-4 py-2 text-left">Presentación</th>
-                    <th class="px-4 py-2 text-left">S.Min.</th>
-                    <th class="px-4 py-2 text-left">Stock</th>
-                    <th class="px-4 py-2 text-left">Precio</th>
-                </tr>
-            </thead>
-            <tbody>
-                <!-- Aquí se agregarán los productos dinámicamente -->
-            </tbody>
-        </table>
+<!-- Grid de métricas secundarias -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <!-- Ventas del mes -->
+    <div class="bg-purple-500 rounded-lg p-4 flex items-center justify-between shadow hover:shadow-lg transition-shadow">
+        <div>
+            <div class="text-2xl font-bold text-white">
+                {% if ventas_del_mes_monto > 0 %}
+                    {{ ventas_del_mes_monto|format_currency }}
+                {% else %}
+                    $0
+                {% endif %}
+            </div>
+            <div class="text-white text-sm">VENTAS ESTE MES</div>
+            <div class="text-xs text-purple-100 mt-1">
+                {{ ventas_del_mes_cantidad }} {{ ventas_del_mes_cantidad|pluralize_es:"venta,ventas" }}
+                {% if ventas_del_mes_cantidad == 0 %}
+                    <br><span class="text-purple-200">Sin ventas este mes</span>
+                {% endif %}
+            </div>
+        </div>
+        <div>
+            <i class='bx bx-calendar text-white text-4xl opacity-30'></i>
+        </div>
+    </div>
+    
+    <!-- Clientes -->
+    <div class="bg-indigo-500 rounded-lg p-4 flex items-center justify-between shadow hover:shadow-lg transition-shadow">
+        <div>
+            <div class="text-2xl font-bold text-white">{{ total_clientes }}</div>
+            <div class="text-white text-sm">CLIENTES</div>
+        </div>
+        <div>
+            <i class='bx bx-group text-white text-4xl opacity-30'></i>
+        </div>
+    </div>
+    
+    <!-- Proveedores -->
+    <div class="bg-teal-500 rounded-lg p-4 flex items-center justify-between shadow hover:shadow-lg transition-shadow">
+        <div>
+            <div class="text-2xl font-bold text-white">{{ total_proveedores }}</div>
+            <div class="text-white text-sm">PROVEEDORES</div>
+        </div>
+        <div>
+            <i class='bx bx-store text-white text-4xl opacity-30'></i>
+        </div>
+    </div>
+    
+    <!-- Laboratorios -->
+    <div class="bg-pink-500 rounded-lg p-4 flex items-center justify-between shadow hover:shadow-lg transition-shadow">
+        <div>
+            <div class="text-2xl font-bold text-white">{{ total_laboratorios }}</div>
+            <div class="text-white text-sm">LABORATORIOS</div>
+        </div>
+        <div>
+            <i class='bx bx-flask text-white text-4xl opacity-30'></i>
+        </div>
+    </div>
+</div>
+
+<!-- Grid de alertas de vencimiento -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+    <!-- Productos por vencer -->
+    <div class="{% if productos_por_vencer > 0 %}bg-yellow-500{% else %}bg-yellow-400{% endif %} rounded-lg p-4 flex items-center justify-between shadow hover:shadow-lg transition-shadow">
+        <div>
+            <div class="text-2xl font-bold text-white">{{ productos_por_vencer }}</div>
+            <div class="text-white text-sm">VENCEN EN 30 DÍAS</div>
+            {% if productos_por_vencer > 0 %}
+                <div class="text-xs text-yellow-100 mt-1">Revisar fechas</div>
+            {% endif %}
+        </div>
+        <div>
+            <i class='bx bx-time-five text-white text-4xl opacity-30'></i>
+        </div>
+    </div>
+    
+    <!-- Productos vencidos -->
+    <div class="{% if productos_vencidos > 0 %}bg-red-500 animate-pulse{% else %}bg-gray-400{% endif %} rounded-lg p-4 flex items-center justify-between shadow hover:shadow-lg transition-shadow">
+        <div>
+            <div class="text-2xl font-bold text-white">{{ productos_vencidos }}</div>
+            <div class="text-white text-sm">PRODUCTOS VENCIDOS</div>
+            {% if productos_vencidos > 0 %}
+                <div class="text-xs text-red-100 mt-1">¡Acción inmediata!</div>
+            {% endif %}
+        </div>
+        <div>
+            {% if productos_vencidos > 0 %}
+                <i class='bx bx-error-alt text-white text-4xl opacity-30'></i>
+            {% else %}
+                <i class='bx bx-check-circle text-white text-4xl opacity-30'></i>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Secciones de datos -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- Productos recientes -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="p-4 border-b">
+            <h2 class="text-lg font-semibold">Productos Recientes</h2>
+        </div>
+        <div class="p-4">
+            {% if productos_recientes %}
+                <div class="space-y-3">
+                    {% for producto in productos_recientes %}
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                        <div class="flex-1">
+                            <div class="font-medium">{{ producto.Nombre }}</div>
+                            <div class="text-sm text-gray-500">{{ producto.Codigo_de_Barras }}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm font-medium {{ producto.Stock|stock_class:producto.Stock_Critico }}">
+                                Stock: {{ producto.Stock }}
+                            </div>
+                            <div class="text-xs text-gray-500">{{ producto.Precio|format_currency }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-gray-500 text-center py-4">No hay productos recientes</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Ventas del día -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="p-4 border-b">
+            <h2 class="text-lg font-semibold">Ventas de Hoy</h2>
+        </div>
+        <div class="p-4">
+            {% if ventas_recientes %}
+                <div class="space-y-3">
+                    {% for venta in ventas_recientes %}
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                        <div class="flex-1">
+                            <div class="font-medium">{{ venta.numero_de_factura }}</div>
+                            <div class="text-sm text-gray-500">
+                                {% if venta.cliente %}
+                                    {{ venta.cliente.nombre_completo }}
+                                {% else %}
+                                    Consumidor final
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm font-medium text-green-600">{{ venta.total|format_currency }}</div>
+                            <div class="text-xs text-gray-500">{{ venta.fecha|time:"H:i" }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% elif ventas_recientes_fallback %}
+                <div class="mb-4 p-3 bg-blue-50 border border-blue-200 rounded">
+                    <p class="text-sm text-blue-700">No hay ventas hoy. Mostrando ventas recientes:</p>
+                </div>
+                <div class="space-y-3">
+                    {% for venta in ventas_recientes_fallback %}
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                        <div class="flex-1">
+                            <div class="font-medium">{{ venta.numero_de_factura }}</div>
+                            <div class="text-sm text-gray-500">
+                                {% if venta.cliente %}
+                                    {{ venta.cliente.nombre_completo }}
+                                {% else %}
+                                    Consumidor final
+                                {% endif %}
+                            </div>
+                            <div class="text-xs text-blue-500">{{ venta.fecha|date:"d/m/Y" }}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm font-medium text-green-600">{{ venta.total|format_currency }}</div>
+                            <div class="text-xs text-gray-500">{{ venta.fecha|time:"H:i" }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-8">
+                    <i class='bx bx-cart text-gray-400 text-4xl mb-2'></i>
+                    <p class="text-gray-500">No hay ventas registradas</p>
+                    <a href="{% url 'ventas:formulario_ventas' %}" class="text-blue-600 hover:text-blue-800 text-sm mt-2 inline-block">
+                        Registrar primera venta
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Enlaces de acceso rápido -->
+<div class="mt-8 bg-white rounded-lg shadow p-6">
+    <h3 class="text-lg font-semibold mb-4">Acceso Rápido</h3>
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <a href="{% url 'inventario:crear_producto' %}" class="flex flex-col items-center p-4 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors">
+            <i class='bx bx-plus-circle text-blue-600 text-2xl mb-2'></i>
+            <span class="text-sm font-medium text-blue-800">Nuevo Producto</span>
+        </a>
+        <a href="{% url 'inventario:entrada_stock' %}" class="flex flex-col items-center p-4 bg-green-50 hover:bg-green-100 rounded-lg transition-colors">
+            <i class='bx bx-package text-green-600 text-2xl mb-2'></i>
+            <span class="text-sm font-medium text-green-800">Entrada Stock</span>
+        </a>
+        <a href="{% url 'ventas:formulario_ventas' %}" class="flex flex-col items-center p-4 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors">
+            <i class='bx bx-cart-alt text-purple-600 text-2xl mb-2'></i>
+            <span class="text-sm font-medium text-purple-800">Nueva Venta</span>
+        </a>
+        <a href="{% url 'clientes:crear_cliente' %}" class="flex flex-col items-center p-4 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors">
+            <i class='bx bx-user-plus text-indigo-600 text-2xl mb-2'></i>
+            <span class="text-sm font-medium text-indigo-800">Nuevo Cliente</span>
+        </a>
+        <a href="{% url 'inventario:stock_critico' %}" class="flex flex-col items-center p-4 bg-orange-50 hover:bg-orange-100 rounded-lg transition-colors">
+            <i class='bx bx-error text-orange-600 text-2xl mb-2'></i>
+            <span class="text-sm font-medium text-orange-800">Stock Crítico</span>
+        </a>
+        <a href="{% url 'inventario:productos_por_vencer' %}" class="flex flex-col items-center p-4 bg-yellow-50 hover:bg-yellow-100 rounded-lg transition-colors">
+            <i class='bx bx-time text-yellow-600 text-2xl mb-2'></i>
+            <span class="text-sm font-medium text-yellow-800">Por Vencer</span>
+        </a>
     </div>
 </div>
 {% endblock %}

@@ -18,7 +18,12 @@ urlpatterns = [
     path('stock-critico/', views.productos_stock_critico, name='stock_critico'),
     path('sin-stock/', views.productos_sin_stock, name='sin_stock'),
     
+    # URLs para vencimiento
+    path('productos-por-vencer/', views.productos_por_vencer, name='productos_por_vencer'),
+    path('productos-vencidos/', views.productos_vencidos, name='productos_vencidos'),
+    
     # URLs AJAX
+    path('check-stock-status/', views.check_stock_status, name='check_stock_status'),
     path('buscar-producto-ajax/', views.buscar_producto_ajax, name='buscar_producto_ajax'),
     path('producto-info/<int:pk>/', views.producto_info_ajax, name='producto_info_ajax'),
     
