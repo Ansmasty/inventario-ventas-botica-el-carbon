@@ -13,7 +13,6 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 import os
 from pathlib import Path
 
-
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -22,13 +21,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-a2l12og^u5!9g-1@^gz77r)d*hvl3z!e#^uo#yres$49g68gm3'
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-a2l12og^u5!9g-1@^gz77r)d*hvl3z!e#^uo#yres$49g68gm3')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = []
+# Hosts permitidos - DigitalOcean App Platform y localhost
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
+# CSRF trusted origins para DigitalOcean
+CSRF_TRUSTED_ORIGINS = os.environ.get('CSRF_TRUSTED_ORIGINS', 'http://localhost,http://127.0.0.1').split(',')
 
 
 # Application definition
@@ -45,8 +47,10 @@ INSTALLED_APPS = [
     'Usuarios',
     'Clientes',
 ]
+
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -80,17 +84,37 @@ AUTH_USER_MODEL = 'Usuarios.Usuario'
 
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
+# Configuración para DigitalOcean MySQL o desarrollo local
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'boticaelcarbon',
-        'USER': 'root',
-        'PASSWORD': 'dodopro12345',
-        'HOST': 'localhost',
-        'PORT': '3306',
+# Detectar si estamos en DigitalOcean (tienen DATABASE_URL o variables DB_*)
+if os.environ.get('DATABASE_URL') or os.environ.get('DB_HOST'):
+    # Producción - DigitalOcean
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': os.environ.get('DB_NAME', 'boticaelcarbon'),
+            'USER': os.environ.get('DB_USER', 'doadmin'),
+            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+            'HOST': os.environ.get('DB_HOST', 'localhost'),
+            'PORT': os.environ.get('DB_PORT', '25060'),
+            'OPTIONS': {
+                'ssl': {'ssl-mode': 'REQUIRED'},
+                'charset': 'utf8mb4',
+            },
+        }
     }
-}
+else:
+    # Desarrollo local
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': 'boticaelcarbon',
+            'USER': 'root',
+            'PASSWORD': 'adolfo12345',
+            'HOST': 'localhost',
+            'PORT': '3306',
+        }
+    }
 
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators
@@ -126,7 +150,9 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
