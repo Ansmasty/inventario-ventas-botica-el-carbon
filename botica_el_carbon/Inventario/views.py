@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.http import JsonResponse
 from django.db.models import Q, F, Sum, Count
 from django.core.paginator import Paginator
@@ -8,6 +9,12 @@ from datetime import datetime, timedelta
 from .models import Producto, EntradaStock, Laboratorio, Proveedor
 from .forms import ProductoForm, EntradaStockForm, LaboratorioForm, ProveedorForm
 
+# Función helper para verificar si es administrador
+def es_administrador(user):
+    return user.is_authenticated and user.rol == 'admin'
+
+@login_required
+@user_passes_test(es_administrador)
 def dashboard_inventario(request):
     """Vista del dashboard principal del inventario"""
     from Ventas.models import Venta
@@ -33,28 +40,11 @@ def dashboard_inventario(request):
         fecha__date=hoy,
         estado='completada'
     )
-    print(f"Ventas de hoy encontradas: {ventas_hoy.count()}")
     
-    # Intentar sin filtro de fecha primero para ver si hay datos
-    todas_ventas_completadas = Venta.objects.filter(estado='completada')
-    if todas_ventas_completadas.exists():
-        ultima_venta = todas_ventas_completadas.latest('fecha')
-        print(f"Última venta: {ultima_venta.fecha}, Total: {ultima_venta.total}")
-    
-    ventas_del_dia_monto = ventas_hoy.aggregate(total=Sum('total'))['total'] or 0
     ventas_del_dia_cantidad = ventas_hoy.count()
+    ventas_del_dia_monto = ventas_hoy.aggregate(Sum('total'))['total__sum'] or 0
     
-    print(f"Monto del día: {ventas_del_dia_monto}, Cantidad: {ventas_del_dia_cantidad}")
-    
-    # También agregar un fallback para mostrar ventas de los últimos 7 días si no hay de hoy
-    if ventas_del_dia_cantidad == 0:
-        hace_7_dias = hoy - timedelta(days=7)
-        ventas_recientes_fallback = Venta.objects.filter(
-            fecha__date__gte=hace_7_dias,
-            estado='completada'
-        ).order_by('-fecha')[:5]
-    else:
-        ventas_recientes_fallback = []
+    print(f"Ventas del día: {ventas_del_dia_cantidad}, Monto: {ventas_del_dia_monto}")
     
     # Métricas del mes actual
     primer_dia_mes = hoy.replace(day=1)
@@ -63,10 +53,13 @@ def dashboard_inventario(request):
         fecha__date__lte=hoy,
         estado='completada'
     )
-    ventas_del_mes_monto = ventas_mes.aggregate(total=Sum('total'))['total'] or 0
-    ventas_del_mes_cantidad = ventas_mes.count()
     
-    # Productos que vencen en 30 días
+    ventas_del_mes_cantidad = ventas_mes.count()
+    ventas_del_mes_monto = ventas_mes.aggregate(Sum('total'))['total__sum'] or 0
+    
+    print(f"Ventas del mes: {ventas_del_mes_cantidad}, Monto: {ventas_del_mes_monto}")
+    
+    # Productos por vencer en los próximos 30 días
     fecha_limite = hoy + timedelta(days=30)
     productos_por_vencer = Producto.objects.filter(
         Fecha_de_Vencimiento__isnull=False,
@@ -92,6 +85,11 @@ def dashboard_inventario(request):
     ventas_recientes = Venta.objects.filter(
         fecha__date=hoy
     ).order_by('-fecha')[:5]
+    
+    # Si no hay ventas del día, mostrar las 5 más recientes
+    ventas_recientes_fallback = None
+    if not ventas_recientes.exists():
+        ventas_recientes_fallback = Venta.objects.order_by('-fecha')[:5]
     
     # Solo mostrar un mensaje por tipo de alerta (solo en GET, no en AJAX)
     if request.method == 'GET' and not request.headers.get('X-Requested-With'):
@@ -138,6 +136,7 @@ def dashboard_inventario(request):
     
     return render(request, 'Inventario/dashboard_inventario.html', context)
 
+@login_required
 def lista_productos(request):
     """Vista para listar todos los productos con búsqueda y paginación"""
     search = request.GET.get('search', '')
@@ -167,10 +166,11 @@ def lista_productos(request):
     return render(request, 'Inventario/lista_productos.html', {
         'page_obj': page_obj,
         'search': search,
-        'total_productos': productos.count(),
-        'productos_criticos_count': productos_criticos_count
+        'total_productos': productos.count()
     })
 
+@login_required
+@user_passes_test(es_administrador)
 def crear_producto(request):
     """Vista para crear un nuevo producto"""
     if request.method == 'POST':
@@ -186,6 +186,8 @@ def crear_producto(request):
     
     return render(request, 'Inventario/crear_producto.html', {'form': form})
 
+@login_required
+@user_passes_test(es_administrador)
 def editar_producto(request, pk):
     """Vista para editar un producto existente"""
     producto = get_object_or_404(Producto, pk=pk)
@@ -206,6 +208,8 @@ def editar_producto(request, pk):
         'producto': producto
     })
 
+@login_required
+@user_passes_test(es_administrador)
 def eliminar_producto(request, pk):
     """Vista para eliminar un producto"""
     producto = get_object_or_404(Producto, pk=pk)
@@ -218,16 +222,22 @@ def eliminar_producto(request, pk):
     
     return render(request, 'Inventario/eliminar_producto.html', {'producto': producto})
 
+@login_required
+@user_passes_test(es_administrador)
 def detalle_producto(request, pk):
     """Vista para ver el detalle de un producto"""
     producto = get_object_or_404(Producto, pk=pk)
-    entradas = EntradaStock.objects.filter(producto=producto).order_by('-fecha')[:10]
+    
+    # Obtener entradas de stock relacionadas
+    entradas_stock = EntradaStock.objects.filter(producto=producto).order_by('-fecha')[:10]
     
     return render(request, 'Inventario/detalle_producto.html', {
         'producto': producto,
-        'entradas': entradas
+        'entradas_stock': entradas_stock
     })
 
+@login_required
+@user_passes_test(es_administrador)
 def entrada_stock(request, pk=None):
     """Vista para registrar entrada de stock"""
     producto = None
@@ -261,30 +271,19 @@ def entrada_stock(request, pk=None):
         'entradas_recientes': entradas_recientes
     })
 
+@login_required
+@user_passes_test(es_administrador)
 def productos_stock_critico(request):
     """Vista para mostrar productos con stock crítico"""
-    productos = Producto.objects.filter(
-        Stock__lte=F('Stock_Critico')
-    ).order_by('Stock')
-    
-    # Agregar información adicional para cada producto
-    productos_con_info = []
-    for producto in productos:
-        diferencia = producto.Stock_Critico - producto.Stock
-        porcentaje_critico = (producto.Stock / producto.Stock_Critico * 100) if producto.Stock_Critico > 0 else 0
-        
-        productos_con_info.append({
-            'producto': producto,
-            'diferencia': diferencia,
-            'porcentaje_critico': round(porcentaje_critico, 1),
-            'urgencia': 'alta' if producto.Stock == 0 else 'media' if porcentaje_critico < 50 else 'baja'
-        })
+    productos = Producto.objects.filter(Stock__lte=F('Stock_Critico')).order_by('Stock')
     
     return render(request, 'Inventario/stock_critico.html', {
-        'productos_con_info': productos_con_info,
-        'total_criticos': len(productos_con_info)
+        'productos': productos,
+        'total_criticos': productos.count()
     })
 
+@login_required
+@user_passes_test(es_administrador)
 def productos_sin_stock(request):
     """Vista para mostrar productos sin stock"""
     productos = Producto.objects.filter(Stock=0).order_by('Nombre')
@@ -294,6 +293,7 @@ def productos_sin_stock(request):
         'total_sin_stock': productos.count()
     })
 
+@login_required
 def buscar_producto_ajax(request):
     """Vista AJAX para búsqueda de productos"""
     term = request.GET.get('term', '')
@@ -315,6 +315,8 @@ def buscar_producto_ajax(request):
     
     return JsonResponse(results, safe=False)
 
+@login_required
+@user_passes_test(es_administrador)
 def carga_masiva_productos(request):
     """Vista para carga masiva de productos"""
     if request.method == 'POST':
@@ -326,6 +328,8 @@ def carga_masiva_productos(request):
 
 # === NUEVAS VISTAS PARA LABORATORIOS ===
 
+@login_required
+@user_passes_test(es_administrador)
 def crear_laboratorio(request):
     """Vista para crear un nuevo laboratorio"""
     if request.method == 'POST':
@@ -357,11 +361,13 @@ def crear_laboratorio(request):
     
     # Si es una petición del modal, devolver solo el template del modal
     if request.GET.get('modal') == '1':
-        return render(request, 'Inventario/modals/crear_laboratorio_modal.html', {'form': form})
+        return render(request, 'Inventario/modal_crear_laboratorio.html', {'form': form})
     
     # Si es una petición normal, devolver la página completa
     return render(request, 'Inventario/crear_laboratorio.html', {'form': form})
 
+@login_required
+@user_passes_test(es_administrador)
 def lista_laboratorios(request):
     """Vista para listar laboratorios"""
     laboratorios = Laboratorio.objects.all().order_by('-fecha_registro')
@@ -369,6 +375,8 @@ def lista_laboratorios(request):
         'laboratorios': laboratorios
     })
 
+@login_required
+@user_passes_test(es_administrador)
 def buscar_laboratorio_ajax(request):
     """Vista AJAX para búsqueda de laboratorios"""
     term = request.GET.get('term', '')
@@ -393,6 +401,8 @@ def buscar_laboratorio_ajax(request):
 
 # === NUEVAS VISTAS PARA PROVEEDORES ===
 
+@login_required
+@user_passes_test(es_administrador)
 def crear_proveedor(request):
     """Vista para crear un nuevo proveedor"""
     if request.method == 'POST':
@@ -424,11 +434,13 @@ def crear_proveedor(request):
     
     # Si es una petición del modal, devolver solo el template del modal
     if request.GET.get('modal') == '1':
-        return render(request, 'Inventario/modals/crear_proveedor_modal.html', {'form': form})
+        return render(request, 'Inventario/modal_crear_proveedor.html', {'form': form})
     
     # Si es una petición normal, devolver la página completa
     return render(request, 'Inventario/crear_proveedor.html', {'form': form})
 
+@login_required
+@user_passes_test(es_administrador)
 def lista_proveedores(request):
     """Vista para listar proveedores"""
     proveedores = Proveedor.objects.all().order_by('-fecha_registro')
@@ -436,13 +448,16 @@ def lista_proveedores(request):
         'proveedores': proveedores
     })
 
+@login_required
+@user_passes_test(es_administrador)
 def buscar_proveedor_ajax(request):
     """Vista AJAX para búsqueda de proveedores"""
     term = request.GET.get('term', '')
     
     if term:
         proveedores = Proveedor.objects.filter(
-            nombre__icontains=term
+            Q(nombre__icontains=term) |
+            Q(rut__icontains=term)
         )[:5]
     else:
         # Si no hay término de búsqueda, mostrar los 5 más recientes
@@ -453,11 +468,13 @@ def buscar_proveedor_ajax(request):
         results.append({
             'id': proveedor.id,
             'nombre': proveedor.nombre,
-            'value': proveedor.nombre
+            'value': proveedor.nombre,
+            'rut': proveedor.rut
         })
     
     return JsonResponse(results, safe=False)
 
+@login_required
 def producto_info_ajax(request, pk):
     """Vista AJAX para obtener información del producto y sus proveedores"""
     try:
@@ -512,6 +529,8 @@ def producto_info_ajax(request, pk):
             'error': str(e)
         })
 
+@login_required
+@user_passes_test(es_administrador)
 def check_stock_status(request):
     """Vista AJAX para verificar estado del stock"""
     productos_criticos = Producto.objects.filter(Stock__lte=F('Stock_Critico')).count()
@@ -523,10 +542,10 @@ def check_stock_status(request):
         'status': 'critical' if productos_criticos > 0 else 'normal'
     })
 
+@login_required
+@user_passes_test(es_administrador)
 def productos_por_vencer(request):
     """Vista para mostrar productos que vencen en los próximos 30 días"""
-    from datetime import timedelta
-    
     hoy = timezone.now().date()
     fecha_limite = hoy + timedelta(days=30)
     
@@ -537,33 +556,25 @@ def productos_por_vencer(request):
         Stock__gt=0
     ).order_by('Fecha_de_Vencimiento')
     
-    # Agregar información adicional para cada producto
-    productos_con_info = []
+    # Calcular días restantes para cada producto
+    productos_con_dias = []
     for producto in productos:
         dias_restantes = (producto.Fecha_de_Vencimiento - hoy).days
+        color = 'red' if dias_restantes <= 7 else 'yellow' if dias_restantes <= 15 else 'orange'
         
-        if dias_restantes <= 7:
-            urgencia = 'muy_alta'
-            color = 'red'
-        elif dias_restantes <= 15:
-            urgencia = 'alta'
-            color = 'orange'
-        else:
-            urgencia = 'media'
-            color = 'yellow'
-        
-        productos_con_info.append({
+        productos_con_dias.append({
             'producto': producto,
             'dias_restantes': dias_restantes,
-            'urgencia': urgencia,
             'color': color
         })
     
     return render(request, 'Inventario/productos_por_vencer.html', {
-        'productos_con_info': productos_con_info,
-        'total_por_vencer': len(productos_con_info)
+        'productos_con_dias': productos_con_dias,
+        'total_por_vencer': len(productos_con_dias)
     })
 
+@login_required
+@user_passes_test(es_administrador)
 def productos_vencidos(request):
     """Vista para mostrar productos vencidos con stock"""
     hoy = timezone.now().date()
@@ -574,19 +585,16 @@ def productos_vencidos(request):
         Stock__gt=0
     ).order_by('Fecha_de_Vencimiento')
     
-    # Agregar información adicional para cada producto
-    productos_con_info = []
+    # Calcular días vencidos para cada producto
+    productos_vencidos = []
     for producto in productos:
         dias_vencido = (hoy - producto.Fecha_de_Vencimiento).days
-        valor_perdido = float(producto.Precio) * producto.Stock
-        
-        productos_con_info.append({
+        productos_vencidos.append({
             'producto': producto,
-            'dias_vencido': dias_vencido,
-            'valor_perdido': valor_perdido
+            'dias_vencido': dias_vencido
         })
     
     return render(request, 'Inventario/productos_vencidos.html', {
-        'productos_con_info': productos_con_info,
-        'total_vencidos': len(productos_con_info)
+        'productos_vencidos': productos_vencidos,
+        'total_vencidos': len(productos_vencidos)
     })
