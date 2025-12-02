@@ -28,21 +28,10 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-a2l12og^u5!9g-1@^gz77
 DEBUG = os.environ.get('DEBUG', 'False' if os.environ.get('DB_HOST') else 'True') == 'True'
 
 # Hosts permitidos - acepta todos para DigitalOcean
-ALLOWED_HOSTS = [
-    '*',
-    'localhost',
-    '127.0.0.1',
-    '.ondigitalocean.app',
-    'boticaservicio1-adop6.ondigitalocean.app',
-]
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*,localhost,127.0.0.1,.ondigitalocean.app,boticaservicio1-adop6.ondigitalocean.app').split(',')
 
 # CSRF trusted origins - detecta automáticamente dominios de DigitalOcean
-CSRF_TRUSTED_ORIGINS = [
-    'http://localhost',
-    'http://127.0.0.1',
-    'https://*.ondigitalocean.app',
-    'https://boticaservicio1-adop6.ondigitalocean.app',
-]
+CSRF_TRUSTED_ORIGINS = os.environ.get('CSRF_TRUSTED_ORIGINS', 'http://localhost,http://127.0.0.1,https://*.ondigitalocean.app,https://boticaservicio1-adop6.ondigitalocean.app').split(',')
 
 
 # Application definition
