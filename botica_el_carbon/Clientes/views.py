@@ -1,11 +1,15 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import JsonResponse
 from Usuarios.models import Cliente
 from .forms import ClienteForm
+
+# Función helper para verificar si es administrador
+def es_administrador(user):
+    return user.is_authenticated and user.rol == 'admin'
 
 @login_required
 def lista_clientes(request):
@@ -50,6 +54,7 @@ def crear_cliente(request):
     return render(request, 'Clientes/crear_cliente.html', {'form': form})
 
 @login_required
+@user_passes_test(es_administrador)
 def editar_cliente(request, pk):
     """Vista para editar un cliente existente"""
     cliente = get_object_or_404(Cliente, pk=pk)
@@ -84,6 +89,7 @@ def detalle_cliente(request, pk):
     return render(request, 'Clientes/detalle_cliente.html', context)
 
 @login_required
+@user_passes_test(es_administrador)
 def eliminar_cliente(request, pk):
     """Vista para eliminar un cliente"""
     cliente = get_object_or_404(Cliente, pk=pk)
