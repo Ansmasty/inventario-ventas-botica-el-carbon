@@ -1,0 +1,228 @@
+{% extends "Inventario/base_inventario.html" %}
+{% load static %}
+{% block title %}Editar Producto | {{ producto.Nombre }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/styleFormsProvLab.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <div>
+        <h1 class="text-2xl font-bold">Editar Producto</h1>
+        <p class="text-gray-600">{{ producto.Nombre }} - {{ producto.Codigo_de_Barras }}</p>
+    </div>
+    <div class="flex gap-2">
+        <a href="{% url 'inventario:detalle_producto' producto.pk %}" 
+           class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 flex items-center gap-2">
+            <i class='bx bx-arrow-back'></i>
+            Volver al Detalle
+        </a>
+        <a href="{% url 'inventario:lista_productos' %}" 
+           class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 flex items-center gap-2">
+            <i class='bx bx-list-ul'></i>
+            Lista de Productos
+        </a>
+    </div>
+</div>
+
+<div class="bg-white rounded-lg shadow p-6">
+    <form method="POST" class="space-y-6">
+        {% csrf_token %}
+        
+        <!-- Información básica -->
+        <div class="border-b pb-6">
+            <h3 class="text-lg font-medium mb-4">Información Básica</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">{{ form.Nombre.label }}</label>
+                    {{ form.Nombre }}
+                    {% if form.Nombre.errors %}
+                        <div class="text-red-500 text-xs mt-1">{{ form.Nombre.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-1">{{ form.Codigo_de_Barras.label }}</label>
+                    {{ form.Codigo_de_Barras }}
+                    {% if form.Codigo_de_Barras.errors %}
+                        <div class="text-red-500 text-xs mt-1">{{ form.Codigo_de_Barras.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-1">{{ form.Genérico.label }}</label>
+                    {{ form.Genérico }}
+                    {% if form.Genérico.errors %}
+                        <div class="text-red-500 text-xs mt-1">{{ form.Genérico.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-1">{{ form.Principio_Activo.label }}</label>
+                    {{ form.Principio_Activo }}
+                    {% if form.Principio_Activo.errors %}
+                        <div class="text-red-500 text-xs mt-1">{{ form.Principio_Activo.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock y precios -->
+        <div class="border-b pb-6">
+            <h3 class="text-lg font-medium mb-4">Stock y Precios</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">{{ form.Stock.label }}</label>
+                    {{ form.Stock }}
+                    {% if form.Stock.errors %}
+                        <div class="text-red-500 text-xs mt-1">{{ form.Stock.errors.0 }}</div>
+                    {% endif %}
+                    <div class="text-xs text-gray-500 mt-1">Stock actual: {{ producto.Stock }} unidades</div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-1">{{ form.Stock_Critico.label }}</label>
+                    {{ form.Stock_Critico }}
+                    {% if form.Stock_Critico.errors %}
+                        <div class="text-red-500 text-xs mt-1">{{ form.Stock_Critico.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-1">{{ form.Precio.label }}</label>
+                    {{ form.Precio }}
+                    {% if form.Precio.errors %}
+                        <div class="text-red-500 text-xs mt-1">{{ form.Precio.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Laboratorio y Proveedor -->
+        <div class="border-b pb-6">
+            <h3 class="text-lg font-medium mb-4">Laboratorio y Proveedor</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">{{ form.laboratorio_principal.label }}</label>
+                    <div class="flex gap-2">
+                        {{ form.laboratorio_principal }}
+                        <button type="button" class="btn-success" data-modal="laboratorio">+</button>
+                    </div>
+                    {% if form.laboratorio_principal.errors %}
+                        <div class="text-red-500 text-xs mt-1">{{ form.laboratorio_principal.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-1">{{ form.proveedor_principal.label }}</label>
+                    <div class="flex gap-2">
+                        {{ form.proveedor_principal }}
+                        <button type="button" class="btn-success" data-modal="proveedor">+</button>
+                    </div>
+                    {% if form.proveedor_principal.errors %}
+                        <div class="text-red-500 text-xs mt-1">{{ form.proveedor_principal.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Fechas -->
+        <div class="border-b pb-6">
+            <h3 class="text-lg font-medium mb-4">Fechas</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">{{ form.Fecha_de_Ingreso.label }}</label>
+                    {{ form.Fecha_de_Ingreso }}
+                    {% if form.Fecha_de_Ingreso.errors %}
+                        <div class="text-red-500 text-xs mt-1">{{ form.Fecha_de_Ingreso.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-1">{{ form.Fecha_de_Vencimiento.label }}</label>
+                    {{ form.Fecha_de_Vencimiento }}
+                    {% if form.Fecha_de_Vencimiento.errors %}
+                        <div class="text-red-500 text-xs mt-1">{{ form.Fecha_de_Vencimiento.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-1">{{ form.Perecedero.label }}</label>
+                    <div class="flex items-center mt-2">
+                        {{ form.Perecedero }}
+                        <span class="ml-2 text-sm text-gray-600">¿Es un producto perecedero?</span>
+                    </div>
+                    {% if form.Perecedero.errors %}
+                        <div class="text-red-500 text-xs mt-1">{{ form.Perecedero.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Información adicional -->
+        <div>
+            <h3 class="text-lg font-medium mb-4">Información Adicional</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">{{ form.Lote.label }}</label>
+                    {{ form.Lote }}
+                    {% if form.Lote.errors %}
+                        <div class="text-red-500 text-xs mt-1">{{ form.Lote.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-1">{{ form.Numero_de_factura.label }}</label>
+                    {{ form.Numero_de_factura }}
+                    {% if form.Numero_de_factura.errors %}
+                        <div class="text-red-500 text-xs mt-1">{{ form.Numero_de_factura.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Botones -->
+        <div class="flex justify-end space-x-4 pt-6 border-t">
+            <a href="{% url 'inventario:detalle_producto' producto.pk %}" 
+               class="bg-gray-500 text-white px-6 py-2 rounded hover:bg-gray-600">
+                Cancelar
+            </a>
+            <button type="submit" class="bg-blue-500 text-white px-6 py-2 rounded hover:bg-blue-600">
+                Guardar Cambios
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Modales para laboratorio y proveedor -->
+<div id="modal-laboratorio" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Crear Nuevo Laboratorio</h3>
+            <button type="button" class="modal-close" data-close-modal="modal-laboratorio">&times;</button>
+        </div>
+        <div id="laboratorio-form-content"></div>
+    </div>
+</div>
+
+<div id="modal-proveedor" class="modal-overlay hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Crear Nuevo Proveedor</h3>
+            <button type="button" class="modal-close" data-close-modal="modal-proveedor">&times;</button>
+        </div>
+        <div id="proveedor-form-content"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Configurar URLs para el JavaScript
+window.buscarLaboratorioUrl = "{% url 'inventario:buscar_laboratorio_ajax' %}";
+window.buscarProveedorUrl = "{% url 'inventario:buscar_proveedor_ajax' %}";
+window.crearLaboratorioUrl = "{% url 'inventario:crear_laboratorio' %}";
+window.crearProveedorUrl = "{% url 'inventario:crear_proveedor' %}";
+</script>
+{% endblock %}
